@@ -1,16 +1,16 @@
-HeatWise v1.9.126 — update vanaf v1.9.125
+HeatWise v1.9.127 — update vanaf v1.9.126
 
 Gewijzigd:
-- Lopende Zibro-test: elke opgeslagen temperatuurmeting in een eigen kaart met tijdstip, temperaturen en verwijderknop rechtsboven.
-- Afgeronde Zibro-testen: dezelfde overzichtelijke kaartindeling.
-- Verwijderen vraagt bevestiging en vermeldt het tijdstip van de meting.
-- Overbodige uitleg bij verluchting en onder TEST STOPPEN verwijderd.
+- Alleen de Zibro-weekgrafiek: eigen weergavelaag zodat blauwe balken bij scrollen niet over de onderste navigatie komen.
+- Vaste navigatie blijft boven de scrollende inhoud zichtbaar.
+
+Ongewijzigd:
+- Andere grafieken, dag-/weekindeling, verbruik, kosten, temperaturen, testmetingen en opslag.
 
 Installeren:
-1. Maak eerst een JSON-back-up in HeatWise.
-2. Upload index.html en sw.js naar de hoofdmap van de GitHub Pages-repository.
-3. Vervang de twee bestaande bestanden.
-4. Open HeatWise opnieuw (eventueel app volledig sluiten en heropenen).
+1. Maak voor de zekerheid eerst een JSON-back-up van HeatWise.
+2. Pak deze ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub Pages.
+3. Vervang de twee bestaande bestanden en bevestig de wijziging.
+4. Open HeatWise opnieuw (sluit de app indien nodig volledig af).
 
-De bestaande opslagcode en berekeningen zijn niet gewijzigd.
-De JavaScript-syntaxis is gecontroleerd; volledige browser/smartphonecontrole is nog nodig.
+JavaScript-syntaxis is gecontroleerd. Test de navigatie-overlay daarna op je smartphone.
