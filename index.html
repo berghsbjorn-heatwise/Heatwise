@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.127: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.128: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -976,20 +976,20 @@ header small{font-size:12px}
 #hw57Analysis .hw62-intro,#hw57Analysis #hw62Origin{display:none!important}
 #hw62Forecast .hw62-count{margin:9px 0 0;font-size:12px;color:#cad8de;font-weight:650}
 #hw62Forecast .hw62-metrics{margin-bottom:4px}
-/* v1.9.127: rustige prijslijn met één oranje recentste prijs. */
+/* v1.9.128: rustige prijslijn met één oranje recentste prijs. */
 #sources #hwPetrolHistorySvg rect[data-price-date]{cursor:pointer;outline:none}
 #sources #hwPetrolHistorySvg rect[data-price-date]:focus{stroke:#794313;stroke-width:2.5}
 #sources #hwPetrolHistorySvg circle[data-price-date]{cursor:pointer;outline:none}
 #sources #hwPetrolHistorySvg circle[data-price-date]:focus{stroke:#0c365d;stroke-width:3}
 #sources .hw-petrol-selected-point{border:1px solid #a9c8eb;border-radius:9px;background:#edf5ff;color:#143b64;padding:7px 10px;margin-bottom:8px;font-size:13px;font-weight:700}
-/* HeatWise v1.9.127 – kalenderweken & dagminimum */
+/* HeatWise v1.9.128 – kalenderweken & dagminimum */
 #register .hw120-weeklabel,#heating .hw120-weeklabel{text-align:center;font-size:13px;font-weight:650;color:#d6e6ef;margin:5px 0 0}
 #register .hw120-weekday,#heating .hw120-weekday{font-size:11px;color:#f0f6fa;font-weight:700}
 #register .hw120-temp,#heating .hw120-temp{font-size:clamp(8px,2.4vw,11px);font-weight:650;color:#efa653;white-space:nowrap;letter-spacing:-.3px}
 #register .hw120-weather-source,#heating .hw120-weather-source{color:#bfd0d9;font-size:10px;line-height:1.35;margin:5px 2px 3px}
 #register .hw65-day:has(.hw120-temp),#heating .hw65-day:has(.hw120-temp){gap:5px}
 #register .hw65-page,#heating .hw65-page{min-width:0}
-/* HeatWise v1.9.127 – compacte temperatuurwaarden en duidelijke dagkosten in Zibro-kalenderweken */
+/* HeatWise v1.9.128 – compacte temperatuurwaarden en duidelijke dagkosten in Zibro-kalenderweken */
 #register .hw65-day .hw121-cost,#heating .hw65-day .hw121-cost{
  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
  width:100%;min-height:27px;padding:5px 1px;border-radius:6px;
@@ -1001,7 +1001,7 @@ header small{font-size:12px}
  font-size:clamp(10px,2.7vw,12px);letter-spacing:0;
 }
 
-/* HeatWise v1.9.127 – branduren tegen de juiste balk, lege toekomstige dagen */
+/* HeatWise v1.9.128 – branduren tegen de juiste balk, lege toekomstige dagen */
 #register #hw57MonthZ .hw123-bars .hw65-bar-area{height:130px;overflow:visible}
 #register #hw57MonthZ .hw123-bar-group{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:36px;flex-shrink:0}
 #register #hw57MonthZ .hw123-bar{width:76%;height:100%;min-height:3px;max-width:36px}
@@ -1009,12 +1009,12 @@ header small{font-size:12px}
 #register #hw57MonthZ .hw123-bars .hw120-temp{min-height:15px;display:block}
 #register #hw57MonthZ .hw123-cost-empty{display:block;width:100%;min-height:27px}
 
-/* HeatWise v1.9.127 – dag en datum boven de balken; overige meetwaarden ongewijzigd */
+/* HeatWise v1.9.128 – dag en datum boven de balken; overige meetwaarden ongewijzigd */
 #register #hw57MonthZ .hw123-bars{align-items:start}
 #register #hw57MonthZ .hw123-bars .hw65-day{justify-content:flex-start}
 #register #hw57MonthZ .hw123-bars .hw65-bar-area{margin-top:8px}
 
-/* HeatWise v1.9.127 – één doorlopende, subtiele basislijn onder de Zibro-weekbalken. */
+/* HeatWise v1.9.128 – één doorlopende, subtiele basislijn onder de Zibro-weekbalken. */
 #register #hw57MonthZ .hw123-bars .hw65-day:first-child .hw65-bar-area{position:relative}
 #register #hw57MonthZ .hw123-bars .hw65-day:first-child .hw65-bar-area::after{
  content:"";position:absolute;bottom:0;left:0;width:calc(700% + 18px);height:1px;
@@ -1022,12 +1022,12 @@ header small{font-size:12px}
 }
 #register #hw57MonthZ .hw123-bars .hw123-bar-group{z-index:1}
 </style><style id="hw127ChartScrollFix">
-/* HeatWise v1.9.127: contain the Zibro weekly bars in their own paint layer.
+/* HeatWise v1.9.128: contain the Zibro weekly bars in their own paint layer.
    The fixed bottom tabs must always paint above the scrolling chart. */
 #register #hw57MonthZ .hw65-chart { isolation:isolate; position:relative; z-index:0; }
 .tabs { z-index:100; }
 </style><style id="hw126MeasurementStyles">
-/* HeatWise v1.9.127 – individuele temperatuurkaarten met eigen verwijderknop */
+/* HeatWise v1.9.128 – individuele temperatuurkaarten met eigen verwijderknop */
 #register .hw62-live-rows{max-height:430px;overflow-y:auto;overflow-x:hidden;margin-top:12px;padding:2px 3px 4px 0;font-size:14px;line-height:1.35}
 #register .hw62-live-rows>div.hw126-measure-card{display:block;flex:none;margin:0 0 11px}
 #register .hw126-measure-card{background:#293a43;border:1px solid #587467;border-radius:12px;padding:12px;margin:10px 0;color:#f2f8f6;box-sizing:border-box;min-width:0}
@@ -1043,7 +1043,7 @@ header small{font-size:12px}
 #register .hw126-measure-extra{font-size:12px;color:#c2d3d5;margin-top:9px}
 #register .hw126-measure-card .hw-note{margin-top:9px;overflow-wrap:anywhere}
 @media (max-width:380px){#register .hw126-measure-card{padding:10px}#register button.hw126-delete{font-size:11px;padding:6px}#register .hw126-measure-grid b{font-size:15px}}
-</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.127</span></header>
+</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.128</span></header>
 <section id="today"><div class="dashboard-inputs"><div class="card today-fields hw-today-compact"><h2>🏠 Vandaag</h2>
 <div class="hw-weather-head" id="hwWeatherTop">
  <div class="hw-weather-inline">
@@ -2926,7 +2926,7 @@ el('bellStart').onclick=()=>{
 })();
 </script>
 <script>
-/* HeatWise v1.9.127: official price change points evenly spaced, with actual dates shown. */
+/* HeatWise v1.9.128: official price change points evenly spaced, with actual dates shown. */
 (function(){
  const $=id=>document.getElementById(id);
  const from='2026-08-01';
@@ -3070,18 +3070,50 @@ el('bellStart').onclick=()=>{
      const path=chartSeries.map((p,i)=>(i?'L':'M')+xAt(i).toFixed(2)+' '+ty(p.price).toFixed(2)).join(' ');
      parts.push('<path d="'+path+'" fill="none" stroke="#1765d5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>');
      const pts=chartSeries.map((p,i)=>({p,i,x:xAt(i),y:ty(p.price),label:euros(p.price)}));
+     // v1.9.128: eerste, afwisselende, minimum- en laatste prijs zichtbaar.
+     // Belangrijkste labels krijgen prioriteit; hetzelfde punt krijgt nooit twee labels.
      const latest=pts[pts.length-1];
-     if(latest){
-       const date=latest.p.actualDate||latest.p.date;
-       const price=Number(latest.p.price).toFixed(2);
-       const labelW=79,labelH=24;
-       // Eindlabel blijft binnen de SVG, ook bij een latere sterke prijsstijging.
-       const labelX=Math.max(52,Math.min(chartWidth-labelW-7,latest.x-labelW/2));
-       const labelY=latest.y>y0+45?latest.y-37:latest.y+15;
-       const lineEndY=labelY+(labelY<latest.y?labelH:0);
-       parts.push('<line x1="'+latest.x.toFixed(2)+'" y1="'+latest.y.toFixed(2)+'" x2="'+latest.x.toFixed(2)+'" y2="'+lineEndY.toFixed(2)+'" stroke="#b66b23" stroke-width="1.3" opacity=".8"/>');
-       parts.push('<rect data-price-date="'+date+'" data-price-value="'+price+'" role="button" tabindex="0" aria-label="Meest recente prijs: '+human(date)+': '+latest.label+' per liter" x="'+labelX.toFixed(2)+'" y="'+labelY.toFixed(2)+'" width="'+labelW+'" height="'+labelH+'" rx="7" fill="#b96316" stroke="#884310" stroke-width=".8"/>');
-       parts.push('<text x="'+(labelX+labelW/2).toFixed(2)+'" y="'+(labelY+16).toFixed(2)+'" fill="#fff" font-size="13" text-anchor="middle" font-weight="750" pointer-events="none">'+latest.label+'</text>');
+     const minPrice=Math.min(...pts.map(pt=>pt.p.price));
+     const lowest=pts.find(pt=>Math.abs(pt.p.price-minPrice)<0.000001);
+     const chosen=new Map();
+     // Prioriteit: laatste (oranje), minimum (onderaan), eerste, afwisselende punten.
+     if(latest)chosen.set(latest.i,{kind:'last',preferred:'above'});
+     if(lowest&&!chosen.has(lowest.i))chosen.set(lowest.i,{kind:'minimum',preferred:'below'});
+     if(pts.length>1&&!chosen.has(0))chosen.set(0,{kind:'first',preferred:'above'});
+     for(const pt of pts){
+       if(pt.i%2===0&&!chosen.has(pt.i))chosen.set(pt.i,{kind:'alternate',preferred:'above'});
+     }
+     const occupied=[];
+     // De belangrijkste labels worden eerst geplaatst; minder belangrijke alleen waar ruimte is.
+     const order=[...chosen.entries()].sort((a,b)=>{
+       const rank={last:0,minimum:1,first:2,alternate:3};
+       return rank[a[1].kind]-rank[b[1].kind]||a[0]-b[0];
+     });
+     for(const [index,entry] of order){
+       const pt=pts[index],labelW=78,labelH=24;
+       const labelX=Math.max(51,Math.min(chartWidth-labelW-7,pt.x-labelW/2));
+       const options=entry.kind==='minimum'?['below','above']:
+         entry.kind==='last'?['above','below']:['above','below'];
+       let position=null;
+       for(const side of options){
+         const labelY=side==='above'?pt.y-39:pt.y+15;
+         if(labelY<4||labelY+labelH>193)continue;
+         const rect={x:labelX,y:labelY,w:labelW,h:labelH};
+         if(occupied.some(o=>rect.x<o.x+o.w+4&&rect.x+rect.w+4>o.x&&rect.y<o.y+o.h+3&&rect.y+rect.h+3>o.y))continue;
+         position={...rect,side};break;
+       }
+       if(!position)continue;
+       occupied.push(position);
+       const date=pt.p.actualDate||pt.p.date;
+       const price=Number(pt.p.price).toFixed(2);
+       const orange=entry.kind==='last';
+       const color=orange?'#b96316':'#1765d5';
+       const border=orange?'#884310':'#0d4d9d';
+       const attachY=position.side==='above'?position.y+labelH:position.y;
+       const prompt=(orange?'Meest recente prijs: ':entry.kind==='minimum'?'Laagste prijs: ':'Prijs: ');
+       parts.push('<line x1="'+pt.x.toFixed(2)+'" y1="'+pt.y.toFixed(2)+'" x2="'+pt.x.toFixed(2)+'" y2="'+attachY.toFixed(2)+'" stroke="'+color+'" stroke-width="1.3" opacity=".8" pointer-events="none"/>');
+       parts.push('<rect data-price-date="'+date+'" data-price-value="'+price+'" role="button" tabindex="0" aria-label="'+prompt+human(date)+': '+pt.label+' per liter" x="'+position.x.toFixed(2)+'" y="'+position.y.toFixed(2)+'" width="'+labelW+'" height="'+labelH+'" rx="7" fill="'+color+'" stroke="'+border+'" stroke-width=".8"/>');
+       parts.push('<text x="'+(position.x+labelW/2).toFixed(2)+'" y="'+(position.y+16).toFixed(2)+'" fill="#fff" font-size="13" text-anchor="middle" font-weight="750" pointer-events="none">'+pt.label+'</text>');
      }
      for(const pt of pts){
        const date=pt.p.actualDate||pt.p.date,price=Number(pt.p.price).toFixed(2);
@@ -3103,7 +3135,7 @@ el('bellStart').onclick=()=>{
    const difference=purchase&&official?official.price-purchase.price:null;
    selection.innerHTML='<div style="background:#e9f5ed;color:#173f2e;padding:12px;border-radius:10px;margin:8px 0"><strong>⛽ Mijn aankoopprijs: '+(purchase?euros(purchase.price)+'/L':'—')+'</strong><span style="display:block">Aankoopdatum: '+(purchase?human(purchase.date):'—')+' · hierboven aanpasbaar</span></div>'+
      '<div style="background:#e8f2fd;color:#15385b;padding:12px;border-radius:10px"><strong>Verschil t.o.v. laatst geregistreerde officiële prijs: '+(difference===null?'—':euros(difference)+'/L')+'</strong><span style="display:block">Verschil voor 7 liter: '+(difference===null?'—':euros(7*difference))+'</span></div>';
-   info.textContent='Meetpunten even ver uit elkaar · datum onder elk punt (geen kalender-tijdschaal). '+(chartWidth>420?'Veeg horizontaal voor meer prijzen. ':'')+'Geregistreerd: '+nOfficial+' officiële prijs'+(nOfficial===1?'':'wijzigingen')+'. Niet-opgehaalde prijswijzigingen zijn onbekend. Geen verzonnen tussenwaarden.';
+   info.textContent='Eerste, laagste en recentste prijs aangeduid; andere prijslabels afwisselend. Meetpunten even ver uit elkaar · datum onder elk punt (geen kalender-tijdschaal). '+(chartWidth>420?'Veeg horizontaal voor meer prijzen. ':'')+'Geregistreerd: '+nOfficial+' officiële prijs'+(nOfficial===1?'':'wijzigingen')+'. Niet-opgehaalde prijswijzigingen zijn onbekend. Geen verzonnen tussenwaarden.';
  }
  function selectPricePoint(target){
    if(!target)return;
@@ -3432,7 +3464,7 @@ function hw59ShowMonth(id,days,table,desc){
  host.append(graph,details);
  hw59MonthGraph(key,days,hw59Modes[key]||'hours',desc);
 }
-// v1.9.127 – echte ISO-kalenderweken en dagminimum buiten voor de Zibro.
+// v1.9.128 – echte ISO-kalenderweken en dagminimum buiten voor de Zibro.
 const hw120WeekNames=['Ma','Di','Wo','Do','Vr','Za','Zo'];
 const hw120DayMinCache=Object.create(null);
 const hw120PendingWeather=new Set();
@@ -3643,12 +3675,8 @@ function coolingAnalyze(){const ana=hw56Analyze(),cache=db.hwWeatherGaps||{},ext
  el('hw57WeatherBody').innerHTML=info+'<p class="hw57-note">Bron: Open-Meteo, historische uurgegevens voor Tienen. Dit zijn weergegevens buiten, geen metingen van de woonkamer.</p>';
 }
 el('hw57WeatherReload')?.addEventListener('click',async()=>{await Promise.all([hw56SyncWeather(true),syncOfflineWeather(true)]);v57Render();});
-// Een losse meting is vrijwillig en start nooit een Zibro-test.
-const offline=div('hw57Offline','Woonkamertemperatuur meten als Zibro uitstaat',
- '<label class="hw57-label" for="hw57OfflineLiving">Temperatuur woonkamer (°C)</label><input id="hw57OfflineLiving" inputmode="decimal" placeholder="Bijv. 17"><input id="hw57OfflineNoOther" type="checkbox" checked hidden><button type="button" id="hw57OfflineSave" class="btn alt wide">Meting opslaan</button><p id="hw57OfflineMessage" class="hw57-note" role="status"></p>');
-const offlineDetails=document.createElement('details');offlineDetails.id='hw57OfflineDetails';offlineDetails.className='hw57-card';offlineDetails.innerHTML='<summary class="hw57-summary">Woonkamertemperatuur meten als Zibro uitstaat</summary>';while(offline.firstChild)offlineDetails.appendChild(offline.firstChild);
-panel.after(offlineDetails);
-el('hw57OfflineSave')?.addEventListener('click',()=>{if(hwCurrent()){el('hw57OfflineMessage').textContent='Er loopt nu een Zibro-test. Bewaar je temperatuur daarin.';return;}const t=parsed(el('hw57OfflineLiving').value);if(t===null||t<0||t>40){el('hw57OfflineMessage').textContent='Vul een geldige temperatuur van de woonkamer in.';return;}db.hw57OfflineTemps=db.hw57OfflineTemps||[];db.hw57OfflineTemps.push({id:'offline-'+Date.now(),when:dateTime(Date.now()),living:t,noOtherHeating:el('hw57OfflineNoOther').checked});localStorage.setItem(KEY,JSON.stringify(db));el('hw57OfflineMessage').textContent='✓ Temperatuur van '+nf(t,1)+'°C bewaard. Er is geen Zibro-test gestart.';el('hw57OfflineLiving').value='';el('hw57OfflineNoOther').checked=true;v57Render();syncOfflineWeather(false);});
+// v1.9.128: het losse invoerformulier voor de temperatuur met Zibro uit is verwijderd.
+// Bestaande db.hw57OfflineTemps blijven bewaard en bruikbaar voor de afkoelingsanalyse.
 // Bij de oude interface werd de knop "Weergegevens opnieuw controleren" al gebruikt. Alleen de nieuwe plaats is zichtbaar.
 // Geen gebeurtenis mag de resterende tank- of tariefberekeningen veranderen.
 // v1.9.64: voorzichtige, controleerbare voorspellingen; oude meetgegevens blijven ongewijzigd.

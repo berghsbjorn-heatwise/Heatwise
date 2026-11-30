@@ -1,16 +1,13 @@
-HeatWise v1.9.127 — update vanaf v1.9.126
+HeatWise v1.9.128 – update
 
-Gewijzigd:
-- Alleen de Zibro-weekgrafiek: eigen weergavelaag zodat blauwe balken bij scrollen niet over de onderste navigatie komen.
-- Vaste navigatie blijft boven de scrollende inhoud zichtbaar.
+1. Maak vooraf een JSON-back-up van je HeatWise-gegevens.
+2. Pak dit ZIP-bestand uit.
+3. Upload index.html en sw.js naar de hoofdmap van berghsbjorn-heatwise/Heatwise op GitHub.
+4. Bevestig de wijzigingen, sluit HeatWise en open de app opnieuw.
 
-Ongewijzigd:
-- Andere grafieken, dag-/weekindeling, verbruik, kosten, temperaturen, testmetingen en opslag.
+Wijzigingen:
+- Prijsgrafiek: eerste prijs, afwisselende tussenprijzen, laagste prijs (onderaan) en nieuwste prijs (oranje) tonen waar labels niet overlappen.
+- De afzonderlijke invoer 'Woonkamertemperatuur meten als Zibro uitstaat' is verborgen/verwijderd uit de interface.
+- Historische losse metingen en hun afkoelingsanalyse blijven bewaard.
 
-Installeren:
-1. Maak voor de zekerheid eerst een JSON-back-up van HeatWise.
-2. Pak deze ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub Pages.
-3. Vervang de twee bestaande bestanden en bevestig de wijziging.
-4. Open HeatWise opnieuw (sluit de app indien nodig volledig af).
-
-JavaScript-syntaxis is gecontroleerd. Test de navigatie-overlay daarna op je smartphone.
+Alle historische prijzen, testen, tankcycli, prijzen en kostenberekeningen blijven ongewijzigd.
