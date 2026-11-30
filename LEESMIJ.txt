@@ -1,12 +1,16 @@
-HeatWise v1.9.125 – basislijn onder Zibro-weekgrafiek
+HeatWise v1.9.126 — update vanaf v1.9.125
 
-- Eén doorlopende subtiele grijsblauwe lijn direct onder de blauwe balken, zoals in het goedgekeurde voorbeeld.
-- De lijn loopt ook door bij dagen zonder branduren.
-- Dag/datum bovenaan, branduren boven de balken, minimumtemperatuur en kostenvakjes eronder blijven ongewijzigd.
-- De overige appfuncties, berekeningen en gegevensopslag zijn niet aangepast.
+Gewijzigd:
+- Lopende Zibro-test: elke opgeslagen temperatuurmeting in een eigen kaart met tijdstip, temperaturen en verwijderknop rechtsboven.
+- Afgeronde Zibro-testen: dezelfde overzichtelijke kaartindeling.
+- Verwijderen vraagt bevestiging en vermeldt het tijdstip van de meting.
+- Overbodige uitleg bij verluchting en onder TEST STOPPEN verwijderd.
 
-Installatie:
-1. Maak voor de zekerheid een JSON-back-up in HeatWise.
-2. Pak het ZIP-bestand uit.
-3. Upload index.html en sw.js naar https://github.com/berghsbjorn-heatwise/Heatwise/upload/main
-4. Bevestig de wijzigingen en open HeatWise opnieuw.
+Installeren:
+1. Maak eerst een JSON-back-up in HeatWise.
+2. Upload index.html en sw.js naar de hoofdmap van de GitHub Pages-repository.
+3. Vervang de twee bestaande bestanden.
+4. Open HeatWise opnieuw (eventueel app volledig sluiten en heropenen).
+
+De bestaande opslagcode en berekeningen zijn niet gewijzigd.
+De JavaScript-syntaxis is gecontroleerd; volledige browser/smartphonecontrole is nog nodig.
