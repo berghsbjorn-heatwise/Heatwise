@@ -1,18 +1,18 @@
-HEATWISE v1.9.133 — weersinvloed én SET/ROOM in tankprognose
+HeatWise v1.9.134 - kostenberekening Zibro
 
-Gebaseerd op v1.9.132. De kaart "Geschatte resterende branduren" en de rest van de app blijven visueel ongewijzigd.
+Gebaseerd op de werkende versie v1.9.133.
 
-De prognose vergelijkt werkelijke tankcycli nu veel sterker op drie samenhangende factoren:
-- SET minus ROOM (>=3°C: sterke aanwijzing hoog vermogen; 2°C: onzeker).
-- De buitentemperatuur (5°C verschil telt nu duidelijk zwaarder).
-- De warmtevraag SET minus buitentemperatuur, in combinatie met SET-ROOM.
+Nieuw:
+- Maandelijkse geschatte Zibro-kosten, dagkosten en kosten in de weekgrafiek gebruiken dezelfde verbruikslogica als de tankprognose.
+- Voor elk geregistreerd brandinterval (in stukken van maximaal 1 uur) worden bruikbare SET-, ROOM- en buitentemperatuurmetingen meegenomen.
+- Bij ontbrekende nabije temperatuurgegevens gebruikt HeatWise de referentie van geldige volledige tankcycli.
+- Werkelijke branduren, tankcycli en temperatuurmetingen worden niet gewijzigd.
+- De bestaande grafiek en de tankprognose blijven uiterlijk ongewijzigd.
+- De kosten zijn nog steeds schattingen: er is geen doorlopende brandstandmeting. Historische bedragen kunnen bij nieuwe tankcycli wijzigen.
 
-De werkelijke brandduur en de bijgevulde liters van voltooide tanks blijven de enige verbruiks-ijkpunten. Geen verzonnen liters/uur per brandstand. Een losse ROOM-meting wordt niet achteraf aan een volledige brandbeurt toegekend. Bij weinig vergelijkbare meetgegevens blijft de voorspelling onzeker.
+Installatie:
+1. Maak eerst een JSON-back-up van HeatWise.
+2. Upload index.html en sw.js naar de hoofdmap van de GitHub-repository.
+3. Sluit HeatWise volledig af en open opnieuw. Controleer dat v1.9.134 wordt weergegeven.
 
-Installeren:
-1. Maak voor de zekerheid eerst een JSON-back-up.
-2. Pak de ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub.
-3. Commit de wijzigingen. Sluit HeatWise volledig af en open opnieuw.
-4. Vergelijk bij nieuwe tests de resterende brandtijd met de werkelijkheid.
-
-Teststatus: broncode-syntaxcontrole en gerichte JavaScript-simulatietests; geen volledige toestel-/browser-test.
+Controle: JavaScript-syntaxiscontrole en berekeningstest met oudere back-up uitgevoerd. Geen volledige browser- of smartphonetest.
