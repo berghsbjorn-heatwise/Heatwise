@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.135: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.136: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -1065,7 +1065,7 @@ header small{font-size:12px}
 #register #hw130VentEntry input{width:100%;box-sizing:border-box;margin-bottom:8px}
 #register #hw130VentEntry .hw129-buttons{display:flex;gap:8px}
 #register #hw130VentEntry .hw129-buttons button{flex:1;min-width:0}
-</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.135</span></header>
+</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.136</span></header>
 <section id="today"><div class="dashboard-inputs"><div class="card today-fields hw-today-compact"><h2>🏠 Vandaag</h2>
 <div class="hw-weather-head" id="hwWeatherTop">
  <div class="hw-weather-inline">
@@ -1261,7 +1261,7 @@ header small{font-size:12px}
  <h3 class="hw-mix-results-title">Mijn gemengde resultaten</h3>
  <div id="hwMixedSaved"></div>
 </details></div><div class="card"><h2>♨️ Zibro – metingen en tankcyclus</h2><p class="muted">Hier bewaren we echte waarnemingen apart van schattingen. De Zibro-metingen en alle start-/stoptests blijven bewaard. Afgesloten tankcycli worden afzonderlijk geanalyseerd; de volgende vulling begint een nieuwe cyclus.</p><div id="zibroLog"></div><h3>Nieuwe Zibro-meting</h3><p class="tiny">Meet tijdens het opwarmen eventueel om het halfuur; bij stabiele temperatuur volstaat ieder uur. Noteer alleen werkelijk afgelezen waarden; schattingen kies je apart.</p><label>Datum</label><input id="zLogDate" type="date"><label>Tijdstip (optioneel)</label><input id="zLogTime" type="time"><div class="grid"><div><label>Living (°C)</label><input id="zLogLiving" inputmode="decimal" placeholder="bv. 22,5"></div><div><label>Keuken (°C)</label><input id="zLogKitchen" inputmode="decimal" placeholder="optioneel"></div></div><div class="grid"><div><label>Buiten (°C)</label><input id="zLogOutside" inputmode="decimal" placeholder="optioneel"></div><div><label>Instelling Zibro (°C)</label><input id="zLogSet" inputmode="decimal" placeholder="bv. 23"></div></div><div class="grid"><div><label>Zibro ROOM (°C, optioneel)</label><input id="zLogRoom" inputmode="decimal" placeholder="bv. 22"></div><div><label>Soort waarneming</label><select id="zLogType"><option value="gemeten">Gemeten</option><option value="geschat">Geschat / herinnering</option></select></div></div><p class="tiny">Vul alleen afgelezen waarden in. Is bijvoorbeeld Buiten niet opnieuw gemeten, laat dat veld leeg. Bij een gemengde meting licht je schattingen toe in de opmerking.</p><label>Opmerking (ook brandstand of wijziging)</label><input id="zLogNote" placeholder="bv. brander schakelt lager"><button class="btn wide" id="zAddLog">Bewaar meting</button><details><summary>Branduren en tankcyclus</summary><p class="muted">De eerste tankcyclus is afgesloten op 26 oktober. Nieuwe branduren worden apart bijgehouden voor de huidige tank. Je kunt eerdere metingen hier terugvinden.</p><p class="tiny">19 oktober: start branden om 18.00 uur. Vul de eindtijd pas in zodra de kachel uitgaat. Een lopende beurt telt nog niet als afgeronde brandtijd.</p><label>Datum verwarmingsbeurt</label><input id="zRunDate" type="date"><div class="grid"><div><label>Start werkelijk branden</label><input id="zRunStart" type="time"></div><div><label>Einde branden</label><input id="zRunEnd" type="time"></div></div><button class="btn wide" id="zAddRun">Bewaar branduren</button><div id="zRunSummary"></div><div id="zCycleSummary"></div></details></div><div class="card"><h2>📊 Mijn overzicht</h2><div id="totals"></div><h2 style="margin-top:16px">Mijn Zibro-brandtesten</h2><p class="tiny">Verwijder hier een oefentest. Alleen metingen en branduren die bij die test horen, verdwijnen. Andere registraties blijven bewaard.</p><div id="hwSavedTests"></div><h2 style="margin-top:16px">Bewaarde teststarts</h2><div id="testHistory"></div><h2 style="margin-top:22px">Geschiedenis</h2><div id="history"></div></div><div class="card"><h2>⚙️ Instellingen</h2><label>Petroleumprijs (€/liter)</label><input id="petrolPrice" type="text" inputmode="decimal" value="1,20"><label>Voorlopig Zibro-verbruik (alleen zonder volledige tankcyclus)</label><input id="zRate" type="text" inputmode="decimal" value="0,325"><p class="tiny">De getoonde gasprijs is een automatische indicatie op basis van GasRadar, jouw EnergyVision-formule en openbare 2026-nettarieven. Voor het exacte contracttarief is de maandelijkse TTF_RLP-index en de werkelijke verbruikscategorie nodig.</p><label>Omrekening gas (kWh/m³)</label><input id="gasKwh" type="number" value="10.5" min="1" step="0.1"><label>Bellfires geschat rendement (%)</label><input id="gasEff" type="number" value="85" min="1" max="100" step="1"><label>Geschat warmteverlies bij 21°C binnen en 0°C buiten (kW)</label><input id="heatDemand" type="number" value="3" min="0.1" step="0.1"><button class="btn wide" id="saveSettings">Instellingen bewaren</button><details><summary>🛡️ Bescherm je gegevens</summary><p class="muted">Je metingen en instellingen worden op dit toestel bewaard. Maak regelmatig een veiligheidskopie, zeker voordat je HeatWise bijwerkt of van telefoon verandert.</p><button class="btn alt wide" id="export">⬇️ Veiligheidskopie maken</button><p id="backupMessage" class="tiny" role="status"></p>
-<p class="muted">Downloadt een bestand met je gegevens. Je huidige gegevens blijven gewoon bewaard. Bewaar dit bestand op een veilige plaats.</p><label for="import">Gegevens terugzetten</label><p class="muted">Kies je HeatWise-back-up (.json) in de bestandskiezer. Geen ZIP-bestand nodig. Maak eerst een nieuwe back-up als je recent nog metingen hebt opgeslagen.</p><button type="button" class="btn wide" id="hw135ImportButton">⬆️ BACK-UP TERUGZETTEN</button><input type="file" id="import" accept=".json,application/json" style="position:absolute;left:-9999px;width:1px;height:1px"><p class="tiny" id="hw135RestoreFeedback" role="status"></p><div style="margin-top:22px;padding-top:16px;border-top:1px solid #ddd"><strong>Gegevens definitief verwijderen</strong><p class="muted">Alle opgeslagen metingen en instellingen op dit toestel worden gewist. Maak eerst een veiligheidskopie.</p><button class="btn danger wide" id="reset">Wis alle gegevens</button></div></details></div></section>
+<p class="muted">Downloadt een bestand met je gegevens. Je huidige gegevens blijven gewoon bewaard. Bewaar dit bestand op een veilige plaats.</p><label for="import">Gegevens terugzetten</label><p class="muted">Kies een HeatWise-back-up (.json) of een ZIP-bestand met een HeatWise-back-up. HeatWise leest het bestand zelf. Je hoeft niets uit te pakken. Maak eerst een nieuwe back-up als je recent nog metingen hebt opgeslagen.</p><button type="button" class="btn wide" id="hw135ImportButton">⬆️ BACK-UP TERUGZETTEN</button><input type="file" id="import" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" style="position:absolute;left:-9999px;width:1px;height:1px"><p class="tiny" id="hw135RestoreFeedback" role="status"></p><div style="margin-top:22px;padding-top:16px;border-top:1px solid #ddd"><strong>Gegevens definitief verwijderen</strong><p class="muted">Alle opgeslagen metingen en instellingen op dit toestel worden gewist. Maak eerst een veiligheidskopie.</p><button class="btn danger wide" id="reset">Wis alle gegevens</button></div></details></div></section>
 
 <section id="flinqPage" class="hidden" aria-labelledby="flinqTitle">
  <div class="card" id="hwFlinqPanel">
@@ -1624,7 +1624,7 @@ function hwCycleMatchesRegisteredRuns(c){
  const stored=Number(c.minutes??Math.round(Number(c.hours)*60));
  return Number.isFinite(stored)&&stored>0&&!usage.overlap&&usage.minutes>0&&Math.abs(usage.minutes-stored)<=2;
 }
-// v1.9.135: the recent fully emptied 7L tank has a documented 5-minute
+// v1.9.136: the recent fully emptied 7L tank has a documented 5-minute
 // difference because a mistaken test was deleted from the restored backup.
 // Derive the effective burn minutes from the surviving real runs. Preserve the
 // original cycle record unchanged, and do not relax validation for other tanks.
@@ -1846,23 +1846,73 @@ $('export').onclick=()=>{
  a.href=url;a.download='heatwise-backup-'+stamp()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
  $('backupMessage').textContent='Back-up aangevraagd. Het bestand heet '+a.download+'.';
 };
+// v1.9.136: importeer een JSON-back-up of een ZIP met JSON rechtstreeks, zonder bestandsbeheer.
+// Gebruik de ZIP-central-directory in plaats van lokale bestandsheaders: dit werkt ook met data descriptors.
+async function hw136BackupFromFile(file){
+ if(!file||file.size>20*1024*1024)throw Error('Bestand ontbreekt of is groter dan 20 MB.');
+ if(/\.json$/i.test(file.name))return JSON.parse(await file.text());
+ if(!/\.zip$/i.test(file.name))throw Error('Selecteer een HeatWise-back-up (.json of .zip).');
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+ let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65535);i--){if(u32(i)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw Error('Dit ZIP-bestand is niet leesbaar.');
+ const count=u16(eocd+10),directory=u32(eocd+16);
+ if(count>200||directory>=bytes.length)throw Error('Dit ZIP-bestand wordt niet ondersteund.');
+ let cursor=directory,entry=null;
+ for(let i=0;i<count;i++){
+  if(cursor+46>bytes.length||u32(cursor)!==0x02014b50)throw Error('Ongeldige ZIP-inhoud.');
+  const flags=u16(cursor+8),method=u16(cursor+10),compressed=u32(cursor+20),rawSize=u32(cursor+24);
+  const nameLength=u16(cursor+28),extraLength=u16(cursor+30),commentLength=u16(cursor+32),offset=u32(cursor+42);
+  if(cursor+46+nameLength+extraLength+commentLength>bytes.length)throw Error('Ongeldige ZIP-inhoud.');
+  const name=new TextDecoder().decode(bytes.subarray(cursor+46,cursor+46+nameLength));
+  if(/(?:^|\/)\.?[^/]+\.json$/i.test(name)&&!name.startsWith('__MACOSX/')&&!entry){entry={name,flags,method,compressed,rawSize,offset};}
+  cursor+=46+nameLength+extraLength+commentLength;
+ }
+ if(!entry)throw Error('Het ZIP-bestand bevat geen JSON-back-up.');
+ if(entry.flags&1)throw Error('Een beveiligd ZIP-bestand kan niet worden geopend.');
+ if(entry.rawSize>20*1024*1024||entry.compressed>20*1024*1024)throw Error('De back-up in het ZIP-bestand is te groot.');
+ const p=entry.offset;
+ if(p+30>bytes.length||u32(p)!==0x04034b50)throw Error('Ongeldige ZIP-inhoud.');
+ const dataStart=p+30+u16(p+26)+u16(p+28);
+ if(dataStart+entry.compressed>bytes.length)throw Error('Het ZIP-bestand is onvolledig.');
+ const compressedData=bytes.subarray(dataStart,dataStart+entry.compressed);
+ let jsonBytes;
+ if(entry.method===0){jsonBytes=compressedData;}
+ else if(entry.method===8){
+  if(typeof DecompressionStream!=='function')throw Error('Deze browser kan ZIP niet rechtstreeks openen. Gebruik een JSON-back-up.');
+  try{
+   const stream=new Blob([compressedData]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   jsonBytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  }catch(_){throw Error('Het ZIP-bestand kan niet worden uitgepakt. Kies een JSON-back-up.');}
+ }else throw Error('Dit ZIP-compressietype wordt niet ondersteund.');
+ if(jsonBytes.length>20*1024*1024||jsonBytes.length!==entry.rawSize)throw Error('De ZIP-back-up is onvolledig of ongeldig.');
+ return JSON.parse(new TextDecoder().decode(jsonBytes));
+}
+function hw136ValidateBackup(data){
+ if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.sessions)||!Array.isArray(data.refills)||!data.settings||typeof data.settings!=='object'||!Array.isArray(data.zibroTests)||!Array.isArray(data.zibroRuns)||!Array.isArray(data.zibroCycles))throw Error('Geen volledige HeatWise-back-up gevonden.');
+ for(const field of ['zibroTests','zibroRuns','zibroCycles','zibroLogs','refills'])if(data[field]!==undefined&&(!Array.isArray(data[field])||data[field].length>50000))throw Error('De back-up bevat ongeldige '+field+'.');
+}
 $('hw135ImportButton').onclick=()=>$('import').click();
 $('import').onchange=async e=>{
- const feedback=$('hw135RestoreFeedback'),file=e.target.files?.[0];
+ const feedback=$('hw135RestoreFeedback'),file=e.target.files?.[0],button=$('hw135ImportButton');
  e.target.value='';if(!file)return;
+ button.disabled=true;feedback.textContent='Bestand wordt gecontroleerd…';
  try{
-  if(!/\.json$/i.test(file.name))throw Error('Kies het uitgepakte JSON-bestand (.json), geen ZIP.');
-  const data=JSON.parse(await file.text());
-  if(!data||typeof data!=='object'||!Array.isArray(data.sessions)||!Array.isArray(data.refills)||!data.settings||!Array.isArray(data.zibroTests)||!Array.isArray(data.zibroRuns)||!Array.isArray(data.zibroCycles))throw Error('Dit is geen volledige HeatWise-back-up.');
+  const data=await hw136BackupFromFile(file);
+  hw136ValidateBackup(data);
   const count=data.zibroTests.length;
-  if(!confirm('Back-up '+file.name+' gevonden ('+count+' Zibro-testen).\n\nJe huidige opgeslagen gegevens worden volledig vervangen. Wil je doorgaan?')){feedback.textContent='Terugzetten geannuleerd. Geen gegevens gewijzigd.';return;}
-  // Voor herstel bewaren we een kopie in browseropslag, zonder eerdere back-ups te overschrijven.
+  if(!confirm('HeatWise-back-up gevonden: '+file.name+' ('+count+' Zibro-testen).\n\nJe huidige opgeslagen gegevens worden vervangen. Wil je doorgaan?')){feedback.textContent='Geannuleerd. Geen gegevens gewijzigd.';return;}
   const recoveryKey='heatwise-recovery-before-restore-'+Date.now();
-  localStorage.setItem(recoveryKey,JSON.stringify(db));
-  localStorage.setItem(KEY,JSON.stringify(data));
+  try{localStorage.setItem(recoveryKey,JSON.stringify(db));}
+  catch(_){throw Error('Onvoldoende opslagruimte voor een veiligheidskopie. Je gegevens zijn niet vervangen.');}
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(_){throw Error('Opslaan mislukt. Je vorige gegevens zijn veilig bewaard als herstelkopie.');}
   feedback.textContent='Back-up teruggezet. HeatWise wordt opnieuw geopend.';
   location.reload();
  }catch(err){feedback.textContent='Terugzetten mislukt: '+String(err.message||err);alert(feedback.textContent);}
+ finally{button.disabled=false;}
 };
 $('reset').onclick=()=>{if(confirm('WAARSCHUWING: alle opgeslagen HeatWise-metingen en instellingen op dit toestel worden definitief gewist. Heb je eerst een veiligheidskopie gemaakt?')){localStorage.removeItem(KEY);location.reload()}};for(const id of ['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours']){const v=db.phase?.[id];if(v!==undefined)$(id).value=v;$(id).addEventListener('change',()=>{db.phase=Object.fromEntries(['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours'].map(k=>[k,$(k).value]));localStorage.setItem(KEY,JSON.stringify(db))})};$('spot').value=Number(db.settings.spot??8.8).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 // V1.9.45: geen keuzelijsten voor tariefcategorie of index. GasRadar haalt automatisch een dagwaarde op.
@@ -2030,7 +2080,7 @@ function hw131TankForecast(startAt,endAt){
  return {minutes:Math.round(minutes),used:consumed,remaining,rate:nextRate,remainingMinutes:Math.max(0,Math.round(remaining/nextRate*60)),cycles:cycles.length,hasCondition:future.count>0||future.outside!==null};
 }
 
-// v1.9.135: één kostenmodel voor maand, dag en totale geschiedenis.
+// v1.9.136: één kostenmodel voor maand, dag en totale geschiedenis.
 // Dezelfde geregistreerde brandminuten krijgen dezelfde literinschatting in alle schermen.
 // De metingen van een andere test zijn nooit geldig voor deze brandbeurt.
 function hw135PricedSegments(segs,unit){

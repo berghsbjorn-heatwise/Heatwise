@@ -1,7 +1,11 @@
-HeatWise v1.9.135 – herstelupdate
+HeatWise v1.9.136 – eenvoudiger back-ups terugzetten
 
-Maak eerst een veiligheidskopie in HeatWise. Pak deze ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub.
+Upload index.html en sw.js naar de hoofdmap van je GitHub-repository.
+De bestaande appgegevens op je telefoon worden bij deze update niet vervangen.
 
-Wijzigingen: gedeelde kostenberekening voor dag, maand en totaal; metingen uitsluitend binnen juiste test/brandbeurt; 7 liter per gecontroleerde afgesloten tank; gekoppelde verwijderingen; eenvoudigere JSON-back-up en herstelknop.
+BACK-UP MAKEN: bestaande functie; maakt een gewone .json-back-up.
+BACK-UP TERUGZETTEN: kies rechtstreeks een .json-bestand of een .zip-bestand met een HeatWise-JSON-back-up. ZIP uitpakken is niet meer nodig.
 
-De update importeert geen gegevens automatisch en wist geen bestaande geschiedenis.
+De app controleert het bestand, toont eerst een bevestiging en bewaart een herstelkopie in de browser vóór de vervanging. Een beschadigd bestand wordt geweigerd.
+
+LET OP: het terugzetten van een back-up vervangt de huidige gegevens. Dit is een app-update, geen nieuwe gegevensimport.
