@@ -1,13 +1,22 @@
-HeatWise v1.9.128 – update
+HeatWise v1.9.130 — gerichte update
 
-1. Maak vooraf een JSON-back-up van je HeatWise-gegevens.
-2. Pak dit ZIP-bestand uit.
-3. Upload index.html en sw.js naar de hoofdmap van berghsbjorn-heatwise/Heatwise op GitHub.
-4. Bevestig de wijzigingen, sluit HeatWise en open de app opnieuw.
+INHOUD
+- index.html
+- sw.js
 
-Wijzigingen:
-- Prijsgrafiek: eerste prijs, afwisselende tussenprijzen, laagste prijs (onderaan) en nieuwste prijs (oranje) tonen waar labels niet overlappen.
-- De afzonderlijke invoer 'Woonkamertemperatuur meten als Zibro uitstaat' is verborgen/verwijderd uit de interface.
-- Historische losse metingen en hun afkoelingsanalyse blijven bewaard.
+WIJZIGINGEN
+1. Zibro SET veranderen: huidige SET -> ZIBRO SET VERANDEREN -> nieuwe SET, actuele woonkamer en automatisch opgehaalde buitentemperatuur -> ZIBRO SET OPSLAAN. Bij mislukte ophaling kun je de buitentemperatuur zelf invullen. De bestaande SET-analyses en voorspellingen blijven het tijdstip als meetgrens gebruiken.
+2. Verluchten: druk START VERLUCHTING en bevestig de woonkamertemperatuur; druk bij sluiten STOP VERLUCHTING en bevestig opnieuw de actuele temperatuur. Ook dezelfde waarde is toegestaan. Begin/eind, duur en verschil worden vastgelegd. De analyse kan bruikbare opwarmperioden vóór en na een verluchting afzonderlijk gebruiken; de periode met een open raam wordt niet als gewone opwarming behandeld.
+3. Petroleumgrafiek: verbeterde ruimte voor het blauwe minimumprijslabel onder het laagste meetpunt. Eerste/laatste labels blijven binnen de volledige SVG; tijdens horizontaal schuiven schuiven labels normaal mee.
+4. Cacheversie gewijzigd zodat de update opnieuw geladen kan worden.
 
-Alle historische prijzen, testen, tankcycli, prijzen en kostenberekeningen blijven ongewijzigd.
+INSTALLATIE
+1. Maak eerst een JSON-back-up van alle HeatWise-gegevens.
+2. Upload beide bestanden naar de hoofdmap van de GitHub-repository en vervang de bestaande versies.
+3. Open de app opnieuw en herlaad ze als de oude versie nog in cache zit.
+
+CONTROLE
+JavaScript-syntaxis gecontroleerd; 5 en 30 minuten verluchting en SET-grensgevallen als logische codeproeven uitgevoerd. Geen volledige visuele Android-browsertest uitgevoerd.
+
+LET OP
+De bestaande gegevens worden niet gewist. Omdat analyses met temperatuurgrenzen tijdens verluchting nu anders omgaan, kunnen prognoses en aantallen vergelijkbare opwarmtests wijzigen. Bewaar de JSON-back-up.

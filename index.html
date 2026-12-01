@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.128: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.130: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -976,20 +976,20 @@ header small{font-size:12px}
 #hw57Analysis .hw62-intro,#hw57Analysis #hw62Origin{display:none!important}
 #hw62Forecast .hw62-count{margin:9px 0 0;font-size:12px;color:#cad8de;font-weight:650}
 #hw62Forecast .hw62-metrics{margin-bottom:4px}
-/* v1.9.128: rustige prijslijn met één oranje recentste prijs. */
+/* v1.9.129: rustige prijslijn met één oranje recentste prijs. */
 #sources #hwPetrolHistorySvg rect[data-price-date]{cursor:pointer;outline:none}
 #sources #hwPetrolHistorySvg rect[data-price-date]:focus{stroke:#794313;stroke-width:2.5}
 #sources #hwPetrolHistorySvg circle[data-price-date]{cursor:pointer;outline:none}
 #sources #hwPetrolHistorySvg circle[data-price-date]:focus{stroke:#0c365d;stroke-width:3}
 #sources .hw-petrol-selected-point{border:1px solid #a9c8eb;border-radius:9px;background:#edf5ff;color:#143b64;padding:7px 10px;margin-bottom:8px;font-size:13px;font-weight:700}
-/* HeatWise v1.9.128 – kalenderweken & dagminimum */
+/* HeatWise v1.9.129 – kalenderweken & dagminimum */
 #register .hw120-weeklabel,#heating .hw120-weeklabel{text-align:center;font-size:13px;font-weight:650;color:#d6e6ef;margin:5px 0 0}
 #register .hw120-weekday,#heating .hw120-weekday{font-size:11px;color:#f0f6fa;font-weight:700}
 #register .hw120-temp,#heating .hw120-temp{font-size:clamp(8px,2.4vw,11px);font-weight:650;color:#efa653;white-space:nowrap;letter-spacing:-.3px}
 #register .hw120-weather-source,#heating .hw120-weather-source{color:#bfd0d9;font-size:10px;line-height:1.35;margin:5px 2px 3px}
 #register .hw65-day:has(.hw120-temp),#heating .hw65-day:has(.hw120-temp){gap:5px}
 #register .hw65-page,#heating .hw65-page{min-width:0}
-/* HeatWise v1.9.128 – compacte temperatuurwaarden en duidelijke dagkosten in Zibro-kalenderweken */
+/* HeatWise v1.9.129 – compacte temperatuurwaarden en duidelijke dagkosten in Zibro-kalenderweken */
 #register .hw65-day .hw121-cost,#heating .hw65-day .hw121-cost{
  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
  width:100%;min-height:27px;padding:5px 1px;border-radius:6px;
@@ -1001,7 +1001,7 @@ header small{font-size:12px}
  font-size:clamp(10px,2.7vw,12px);letter-spacing:0;
 }
 
-/* HeatWise v1.9.128 – branduren tegen de juiste balk, lege toekomstige dagen */
+/* HeatWise v1.9.129 – branduren tegen de juiste balk, lege toekomstige dagen */
 #register #hw57MonthZ .hw123-bars .hw65-bar-area{height:130px;overflow:visible}
 #register #hw57MonthZ .hw123-bar-group{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:36px;flex-shrink:0}
 #register #hw57MonthZ .hw123-bar{width:76%;height:100%;min-height:3px;max-width:36px}
@@ -1009,12 +1009,12 @@ header small{font-size:12px}
 #register #hw57MonthZ .hw123-bars .hw120-temp{min-height:15px;display:block}
 #register #hw57MonthZ .hw123-cost-empty{display:block;width:100%;min-height:27px}
 
-/* HeatWise v1.9.128 – dag en datum boven de balken; overige meetwaarden ongewijzigd */
+/* HeatWise v1.9.129 – dag en datum boven de balken; overige meetwaarden ongewijzigd */
 #register #hw57MonthZ .hw123-bars{align-items:start}
 #register #hw57MonthZ .hw123-bars .hw65-day{justify-content:flex-start}
 #register #hw57MonthZ .hw123-bars .hw65-bar-area{margin-top:8px}
 
-/* HeatWise v1.9.128 – één doorlopende, subtiele basislijn onder de Zibro-weekbalken. */
+/* HeatWise v1.9.129 – één doorlopende, subtiele basislijn onder de Zibro-weekbalken. */
 #register #hw57MonthZ .hw123-bars .hw65-day:first-child .hw65-bar-area{position:relative}
 #register #hw57MonthZ .hw123-bars .hw65-day:first-child .hw65-bar-area::after{
  content:"";position:absolute;bottom:0;left:0;width:calc(700% + 18px);height:1px;
@@ -1022,12 +1022,12 @@ header small{font-size:12px}
 }
 #register #hw57MonthZ .hw123-bars .hw123-bar-group{z-index:1}
 </style><style id="hw127ChartScrollFix">
-/* HeatWise v1.9.128: contain the Zibro weekly bars in their own paint layer.
+/* HeatWise v1.9.129: contain the Zibro weekly bars in their own paint layer.
    The fixed bottom tabs must always paint above the scrolling chart. */
 #register #hw57MonthZ .hw65-chart { isolation:isolate; position:relative; z-index:0; }
 .tabs { z-index:100; }
 </style><style id="hw126MeasurementStyles">
-/* HeatWise v1.9.128 – individuele temperatuurkaarten met eigen verwijderknop */
+/* HeatWise v1.9.129 – individuele temperatuurkaarten met eigen verwijderknop */
 #register .hw62-live-rows{max-height:430px;overflow-y:auto;overflow-x:hidden;margin-top:12px;padding:2px 3px 4px 0;font-size:14px;line-height:1.35}
 #register .hw62-live-rows>div.hw126-measure-card{display:block;flex:none;margin:0 0 11px}
 #register .hw126-measure-card{background:#293a43;border:1px solid #587467;border-radius:12px;padding:12px;margin:10px 0;color:#f2f8f6;box-sizing:border-box;min-width:0}
@@ -1043,7 +1043,29 @@ header small{font-size:12px}
 #register .hw126-measure-extra{font-size:12px;color:#c2d3d5;margin-top:9px}
 #register .hw126-measure-card .hw-note{margin-top:9px;overflow-wrap:anywhere}
 @media (max-width:380px){#register .hw126-measure-card{padding:10px}#register button.hw126-delete{font-size:11px;padding:6px}#register .hw126-measure-grid b{font-size:15px}}
-</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.128</span></header>
+
+/* v1.9.129: afzonderlijke SET-registratie, zonder afhankelijkheid van ROOM. */
+#hw129SetBox{margin:12px 0 16px;padding:12px;border:1px solid rgba(81,157,212,.4);border-radius:12px;background:rgba(81,157,212,.07)}
+#hw129SetBox .hw129-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#hw129SetBox .hw129-field{min-width:0}
+#hw129SetBox .hw129-field label{display:block;font-weight:650;font-size:13px;margin:0 0 6px}
+#hw129SetBox input{width:100%;max-width:100%;box-sizing:border-box}
+#hw129SetBox .hw129-buttons{display:flex;gap:8px;margin-top:12px}
+#hw129SetBox .hw129-buttons button{flex:1;min-width:0}
+#hw129SetCurrent{font-weight:750}
+/* v1.9.130: temperatuurvelden pas na START/STOP zichtbaar. */
+#hw129SetBox .hw130-set-weather{margin-top:11px}
+#hw129SetBox .hw130-set-weather label{display:block;font-weight:650;font-size:13px;margin:0 0 6px}
+#hw129SetBox .hw130-weather-line{display:flex;flex-wrap:wrap;gap:7px}
+#hw129SetBox .hw130-weather-line input{flex:1;min-width:100px}
+#hw129SetBox .hw130-weather-line button{flex:0 1 auto}
+#hw130WeatherStatus{display:block;margin-top:5px;font-size:12px;opacity:.85}
+#register #hw130VentEntry{margin-top:10px;padding:12px;border:1px solid rgba(81,157,212,.45);border-radius:11px;background:rgba(81,157,212,.07)}
+#register #hw130VentEntry.hw57-hidden{display:none!important}
+#register #hw130VentEntry input{width:100%;box-sizing:border-box;margin-bottom:8px}
+#register #hw130VentEntry .hw129-buttons{display:flex;gap:8px}
+#register #hw130VentEntry .hw129-buttons button{flex:1;min-width:0}
+</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.130</span></header>
 <section id="today"><div class="dashboard-inputs"><div class="card today-fields hw-today-compact"><h2>🏠 Vandaag</h2>
 <div class="hw-weather-head" id="hwWeatherTop">
  <div class="hw-weather-inline">
@@ -1977,12 +1999,38 @@ function hw56WeatherGaps(){
  }
  return out;
 }
+// v1.9.130: echte start-/stopmetingen van verluchting vormen meetgrenzen.
+// De volledige meetperiode wordt niet meer afgekeurd wanneer vóór/na verluchten
+// zuivere meetstukken overblijven. Tijdens een open raam blijft de prognose voorzichtig.
+function hw130AnalysisMeasures(t){
+ const base=hw56Measures(t);
+ const vents=hw56Vents().filter(v=>v.testId===t.id&&v.start&&v.end&&hw56Finite(v.startLiving)!==null&&hw56Finite(v.endLiving)!==null);
+ if(!vents.length)return base;
+ const rows=[...base];
+ for(const v of vents){
+  const before=base.filter(m=>hw56Millis(hw56Moment(m))<=hw56Millis(v.start)).at(-1);
+  const after=base.find(m=>hw56Millis(hw56Moment(m))>=hw56Millis(v.end));
+  const ref=before||after;
+  if(!ref)continue;
+  // Een SET-wijziging tijdens verluchting wordt niet fictief aan beide grenzen gekoppeld.
+  const changedDuring=base.some(m=>m.setChanged&&hw56Millis(hw56Moment(m))>hw56Millis(v.start)&&hw56Millis(hw56Moment(m))<hw56Millis(v.end));
+  if(changedDuring)continue;
+  const setBefore=hw56Finite(before?.set);
+  const setAfter=hw56Finite(after?.set);
+  const stateSet=setBefore!==null?setBefore:setAfter;
+  for(const [which,when,living] of [['start',v.start,v.startLiving],['end',v.end,v.endLiving]]){
+   if(base.some(m=>Math.abs(hw56Millis(hw56Moment(m))-hw56Millis(when))<1000))continue;
+   rows.push({id:v.id+'-'+which,when,living,set:stateSet,outside:Math.abs(hw56Millis(hw56Moment(ref))-hw56Millis(when))<=3*3600000?hw56Finite(ref.outside):null,room:null,eventType:'ventBoundary',ventBoundary:which,ventId:v.id});
+  }
+ }
+ return rows.sort((a,b)=>hw56Millis(hw56Moment(a))-hw56Millis(hw56Moment(b)));
+}
 function hw56Analyze(){
  const tests=hw56Completed(),rows=[],dailies=new Map(),gapInfos=[],powerStats={low:[],high:[]},comfortStats={cold:[],good:[],hot:[]};
  let totalMeas=0,missing=0;
  for(const t of tests){
-  const startDate=hw56Date(t.start),ms=hw56Measures(t),startTemp=hw56Finite(ms[0]?.living),lastTemp=hw56Finite(ms.at(-1)?.living);
-  totalMeas+=ms.length;
+  const startDate=hw56Date(t.start),ms=hw130AnalysisMeasures(t),startTemp=hw56Finite(ms[0]?.living),lastTemp=hw56Finite(ms.at(-1)?.living);
+  totalMeas+=hw56Measures(t).length;
   if(ms.length<2)missing++;
   const day=dailies.get(startDate)||{date:startDate,tests:[],minutes:0,first:undefined,last:undefined};
   day.tests.push(t);day.minutes+=Number(t.minutes)||Math.max(0,hw56Mins(hw56Millis(t.end)-hw56Millis(t.start)));
@@ -1999,6 +2047,8 @@ function hw56Analyze(){
    const x=hw56Finite(a.living),y=hw56Finite(b.living),sa=hw56Finite(a.set),sb=(b.eventType==='setChange'&&hw56Finite(b.previousSet)!==null?hw56Finite(b.previousSet):hw56Finite(b.set)),room=hw56Finite(a.room);
    if(x===null||y===null)continue;
    const outA=hw56Finite(a.outside),outB=hw56Finite(b.outside),outside=outA!==null?outA:outB;
+   // Voor een wijzigingsmeting b geldt vorige SET tot b; vanaf b de nieuwe SET.
+   // Bij oude onduidelijke gegevens met wisselende SET wordt het interval uitgesloten.
    const changed=sa!==null&&sb!==null&&Math.abs(sa-sb)>0.1;
    const vent=hw56VentOverlaps(at,bt);
    const rise=y-x;
@@ -2064,7 +2114,7 @@ function hw56SetChangeReport(ana){
    const m=measures[i];if(!m.setChanged)continue;
    const next=measures[i+1],when=hw56Moment(m),after=next?((hw56Millis(hw56Moment(next))-hw56Millis(when))/3600000):0;
    let effect='Nog geen vergelijkbare vervolgmeting';
-   if(next&&after>=1/12&&after<=6&&hw56Finite(next.living)!==null&&hw56Finite(m.living)!==null&&Math.abs(hw56Finite(next.set)-hw56Finite(m.set))<0.1&&!hw56VentOverlaps(hw56Millis(when),hw56Millis(hw56Moment(next)))){
+   if(next&&after>=1/12&&after<=6&&hw56Finite(next.living)!==null&&hw56Finite(m.living)!==null&&Math.abs(hw56Finite(next.eventType==='setChange'?next.previousSet:next.set)-hw56Finite(m.set))<0.1&&!hw56VentOverlaps(hw56Millis(when),hw56Millis(hw56Moment(next)))){
     const v=(Number(next.living)-Number(m.living))/after;
     effect=(v>=0?'+':'')+hw56N(v,2)+'°C/u in volgend interval';
    }
@@ -2926,7 +2976,7 @@ el('bellStart').onclick=()=>{
 })();
 </script>
 <script>
-/* HeatWise v1.9.128: official price change points evenly spaced, with actual dates shown. */
+/* HeatWise v1.9.129: official price change points evenly spaced, with actual dates shown. */
 (function(){
  const $=id=>document.getElementById(id);
  const from='2026-08-01';
@@ -3070,7 +3120,7 @@ el('bellStart').onclick=()=>{
      const path=chartSeries.map((p,i)=>(i?'L':'M')+xAt(i).toFixed(2)+' '+ty(p.price).toFixed(2)).join(' ');
      parts.push('<path d="'+path+'" fill="none" stroke="#1765d5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>');
      const pts=chartSeries.map((p,i)=>({p,i,x:xAt(i),y:ty(p.price),label:euros(p.price)}));
-     // v1.9.128: eerste, afwisselende, minimum- en laatste prijs zichtbaar.
+     // v1.9.129: eerste, afwisselende, minimum- en laatste prijs zichtbaar.
      // Belangrijkste labels krijgen prioriteit; hetzelfde punt krijgt nooit twee labels.
      const latest=pts[pts.length-1];
      const minPrice=Math.min(...pts.map(pt=>pt.p.price));
@@ -3092,12 +3142,12 @@ el('bellStart').onclick=()=>{
      for(const [index,entry] of order){
        const pt=pts[index],labelW=78,labelH=24;
        const labelX=Math.max(51,Math.min(chartWidth-labelW-7,pt.x-labelW/2));
-       const options=entry.kind==='minimum'?['below','above']:
+       const options=entry.kind==='minimum'?['below']:
          entry.kind==='last'?['above','below']:['above','below'];
        let position=null;
        for(const side of options){
          const labelY=side==='above'?pt.y-39:pt.y+15;
-         if(labelY<4||labelY+labelH>193)continue;
+         if(labelY<4||labelY+labelH>238)continue;
          const rect={x:labelX,y:labelY,w:labelW,h:labelH};
          if(occupied.some(o=>rect.x<o.x+o.w+4&&rect.x+rect.w+4>o.x&&rect.y<o.y+o.h+3&&rect.y+rect.h+3>o.y))continue;
          position={...rect,side};break;
@@ -3278,15 +3328,23 @@ active?.insertAdjacentHTML('afterbegin','<div id="hw57ActiveActions">'+
  '<p class="hw57-note">Vul de werkelijke temperaturen in. Laat de SET staan op de instelling waarop de kachel al werkte.</p>'+
  '<button type="button" class="btn wide hw57-primary" id="hw57Save">💾 TEMPERATUURMETING OPSLAAN</button>'+
  '<small class="hw57-quiet">Na opslaan verschijnt 5 seconden een bevestiging. De test blijft lopen.</small>'+
- '<h3 class="hw57-start-title">Zibro SET hoger of lager gezet?</h3>'+
- '<p class="hw57-note">Verander eerst de SET op je kachel, vul de nieuwe SET en de werkelijke livingtemperatuur hierboven in en druk op onderstaande knop. Dit is het vertrekpunt voor de volgende meting, niet het resultaat van de nieuwe SET.</p>'+
- '<button type="button" class="btn wide hw57-secondary" id="hw111SaveSet">↕ SET-WIJZIGING OPSLAAN</button>'+
+  '<h3 class="hw57-start-title">Zibro SET aanpassen</h3>'+
+  '<div class="hw57-note">Huidige Zibro SET: <strong id="hw129SetCurrent">—</strong></div>'+
+  '<button type="button" class="btn wide hw57-secondary" id="hw129ChangeSet">↕ ZIBRO SET VERANDEREN</button>'+
+  '<div id="hw129SetBox" class="hw57-hidden">'+
+    '<div class="hw129-row">'+
+      '<div class="hw129-field"><label for="hw129NewSet">Nieuwe Zibro SET (°C)</label><input id="hw129NewSet" type="number" inputmode="decimal" step="1" min="10" max="35" autocomplete="off"></div>'+
+      '<div class="hw129-field"><label for="hw129Living">Woonkamer nu (°C)</label><input id="hw129Living" type="text" inputmode="decimal" placeholder="Bijv. 18,5" autocomplete="off"></div>'+
+    '</div>'+
+    '<div class="hw130-set-weather"><label for="hw130SetOutside">Buitentemperatuur bij wijziging (°C)</label><div class="hw130-weather-line"><input id="hw130SetOutside" type="text" inputmode="decimal" placeholder="Automatisch ophalen…"><button type="button" class="btn alt" id="hw130RefreshOutside">↻ Opnieuw ophalen</button></div><small id="hw130WeatherStatus" role="status"></small></div>'+
+    '<div class="hw129-buttons"><button type="button" class="btn alt" id="hw129CancelSet">ANNULEREN</button><button type="button" class="btn hw57-primary" id="hw111SaveSet">💾 ZIBRO SET OPSLAAN</button></div>'+
+  '</div>'+
  '<div class="hw57-divider"></div><h3 class="hw57-start-title">2. Verluchting tijdens de test</h3>'+
- '<p class="hw57-note">Meet de livingtemperatuur als je het raam opent en nog eens wanneer je het sluit.</p>'+
- '<label class="hw57-label" for="hw111VentLiving">Werkelijke livingtemperatuur bij verluchten (°C)</label>'+
- '<input id="hw111VentLiving" type="text" inputmode="decimal" placeholder="Bijv. 20" autocomplete="off">'+
  '<button type="button" id="hw110VentStart" class="btn wide hw57-primary">🌬️ START VERLUCHTING</button>'+
- '<button type="button" id="hw110VentStop" class="btn wide hw57-stop hw57-hidden">🌬️ VERLUCHTING STOPPEN</button>'+
+ '<button type="button" id="hw110VentStop" class="btn wide hw57-stop hw57-hidden">🌬️ STOP VERLUCHTING</button>'+
+ '<div id="hw130VentEntry" class="hw57-hidden hw130-vent-entry"><label class="hw57-label" id="hw130VentPrompt" for="hw111VentLiving">Woonkamertemperatuur bij start (°C)</label>'+
+ '<input id="hw111VentLiving" type="text" inputmode="decimal" placeholder="Bijv. 20" autocomplete="off">'+
+ '<div class="hw129-buttons"><button type="button" id="hw130VentCancel" class="btn alt">ANNULEREN</button><button type="button" id="hw130VentConfirm" class="btn hw57-primary">START OPSLAAN</button></div></div>'+
  '<p class="hw57-note" id="hw110VentInfo" role="status"></p>'+
  '<div class="hw57-divider"></div><h3 class="hw57-start-title">3. Test beëindigen</h3>'+
  '<button type="button" class="btn wide hw57-stop" id="hw57Stop">■ TEST STOPPEN</button>'+
@@ -3313,6 +3371,9 @@ function syncTest(){
 
  el('hw57MeasureTitle').textContent=live?'Temperatuurmetingen tijdens de test':'3. Welke temperaturen meet je nu?';
  el('hw57ActiveActions')?.classList.toggle('hw57-hidden',!live);
+ const currentSet=live?hw111LastSet(t):null;
+ const setDisplay=el('hw129SetCurrent');if(setDisplay)setDisplay.textContent=currentSet===null?'—':hw56N(currentSet,0)+'°C';
+ if(!live){el('hw129SetBox')?.classList.add('hw57-hidden');hw130VentHide();}
  if(!live){matchRadios();syncStartHint();hw111SyncOfficeChoices();previousActiveKey=null;if(!outside.value&&db.settings?.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside)))outside.value=nf(Number(db.settings.currentOutside),1);}
  else{const last=(t.measurements||[]).at(-1);const key=t.id+':'+(last?.id||'');if(previousActiveKey!==key){outside.value=last?.outside!=null?nf(Number(last.outside),1):(db.settings?.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside))?nf(Number(db.settings.currentOutside),1):'');el('hw57OutsideStatus').textContent='';previousActiveKey=key;}hw110UpdateVentButtons();}
 }
@@ -3332,36 +3393,56 @@ function hw110UpdateVentButtons(){
  if(ongoing)label.textContent='🌬️ VERLUCHTING LOOPT sinds '+String(vent.start).slice(11,16)+'. Begin living: '+hw56N(vent.startLiving,1)+'°C. Vul bij het sluiten opnieuw de actuele livingtemperatuur in.';
  else if(label?.textContent?.startsWith('🌬️ VERLUCHTING LOOPT'))label.textContent='';
 }
+// v1.9.130: eerst start/stop kiezen, dan de echte temperatuur bevestigen.
+let hw130VentMode=null;
+function hw130VentHide(){hw130VentMode=null;el('hw130VentEntry').classList.add('hw57-hidden');}
+function hw130VentShow(mode){
+ hw130VentMode=mode;
+ el('hw130VentPrompt').textContent=mode==='start'?'Woonkamertemperatuur bij start verluchting (°C)':'Woonkamertemperatuur bij stop verluchting (°C)';
+ el('hw130VentConfirm').textContent=mode==='start'?'START OPSLAAN':'STOP OPSLAAN';
+ el('hw111VentLiving').value='';
+ el('hw130VentEntry').classList.remove('hw57-hidden');
+ el('hw111VentLiving').focus();
+}
 function hw111VentReading(){
  const raw=el('hw111VentLiving')?.value?.trim()||'';
- if(!raw){alert('Meet en vul eerst de werkelijke livingtemperatuur in.');return null;}
+ if(!raw){alert('Meet en vul de werkelijke woonkamertemperatuur in.');return null;}
  const value=Number(raw.replace(',','.'));
- if(!Number.isFinite(value)||value<0||value>45){alert('Controleer de livingtemperatuur (0 tot 45 °C).');return null;}
+ if(!Number.isFinite(value)||value<0||value>45){alert('Controleer de woonkamertemperatuur (0 tot 45°C).');return null;}
  return value;
 }
 el('hw110VentStart')?.addEventListener('click',()=>{
  const t=hwCurrent();if(!t)return alert('Start eerst een Zibro-test.');
  if(db.hwActiveVentilation)return alert('Er loopt al een verluchting. Stop die eerst.');
- const startLiving=hw111VentReading();if(startLiving===null)return;
- db.hwActiveVentilation={id:'vent-'+Date.now(),testId:t.id,start:hwNow(),startLiving};
- localStorage.setItem(KEY,JSON.stringify(db));
- el('hw111VentLiving').value='';hw110UpdateVentButtons();
+ hw130VentShow('start');
 });
 el('hw110VentStop')?.addEventListener('click',()=>{
- const t=hwCurrent(),vent=db.hwActiveVentilation;if(!t||!vent||vent.testId!==t.id)return;
- const endLiving=hw111VentReading();if(endLiving===null)return;
- const end=hwNow(),duration=Math.max(0,Math.round((new Date(end)-new Date(vent.start))/60000));
- const deltaLiving=endLiving-vent.startLiving;
- hw56Vents().push({id:vent.id,testId:t.id,start:vent.start,end,durationMinutes:duration,duringTest:true,startLiving:vent.startLiving,endLiving,deltaLiving});
- delete db.hwActiveVentilation;
- save();hw56RenderVents();hw110UpdateVentButtons();
- el('hw111VentLiving').value='';
- el('hw110VentInfo').textContent='✓ Verluchting opgeslagen: '+duration+' min · living '+hw56N(vent.startLiving,1)+' → '+hw56N(endLiving,1)+'°C ('+(deltaLiving>0?'+':'')+hw56N(deltaLiving,1)+'°C). De test loopt door.';
+ const t=hwCurrent(),vent=db.hwActiveVentilation;
+ if(!t||!vent||vent.testId!==t.id)return;
+ hw130VentShow('stop');
+});
+el('hw130VentCancel').addEventListener('click',hw130VentHide);
+el('hw130VentConfirm').addEventListener('click',()=>{
+ const t=hwCurrent();if(!t)return;
+ const temp=hw111VentReading();if(temp===null)return;
+ if(hw130VentMode==='start'){
+  if(db.hwActiveVentilation)return alert('Er loopt al een verluchting.');
+  db.hwActiveVentilation={id:'vent-'+Date.now(),testId:t.id,start:hwNow(),startLiving:temp};
+  save();hw130VentHide();hw110UpdateVentButtons();
+ }else if(hw130VentMode==='stop'){
+  const vent=db.hwActiveVentilation;if(!vent||vent.testId!==t.id)return;
+  const end=hwNow(),duration=Math.max(0,Math.round((new Date(end)-new Date(vent.start))/60000));
+  const deltaLiving=temp-vent.startLiving;
+  hw56Vents().push({id:vent.id,testId:t.id,start:vent.start,end,durationMinutes:duration,duringTest:true,startLiving:vent.startLiving,endLiving:temp,deltaLiving});
+  delete db.hwActiveVentilation;
+  save();hw130VentHide();hw56RenderVents();hw110UpdateVentButtons();
+  el('hw110VentInfo').textContent='✓ Verluchting: '+duration+' min · woonkamer '+hw56N(vent.startLiving,1)+' → '+hw56N(temp,1)+'°C ('+(deltaLiving>0?'+':'')+hw56N(deltaLiving,1)+'°C).';
+ }
 });
 let hw111SaveTimer=null;
 function hw111ConfirmSaved(button,message){
  if(!button)return;
- const original=button.id==='hw111SaveSet'?'↕ SET-WIJZIGING OPSLAAN':'💾 TEMPERATUURMETING OPSLAAN';
+ const original=button.id==='hw111SaveSet'?'💾 ZIBRO SET OPSLAAN':'💾 TEMPERATUURMETING OPSLAAN';
  button.disabled=true;button.textContent='✓ '+message;button.classList.add('hw111-saved');
  clearTimeout(button._hw111Timer);
  button._hw111Timer=setTimeout(()=>{button.textContent=original;button.disabled=false;button.classList.remove('hw111-saved');},5000);
@@ -3383,19 +3464,64 @@ el('hw57Save').addEventListener('click',()=>{
  hw111ConfirmSaved(btn,'METING OPGESLAGEN');
  el('hw57ActionFeedback').textContent='✓ Temperatuurmeting opgeslagen om '+String(m.when).slice(11,16)+'. De test loopt verder.';
 });
-el('hw111SaveSet').addEventListener('click',()=>{
- const t=hwCurrent(),btn=el('hw111SaveSet');if(!t||btn.disabled)return;
- const prev=hw111LastSet(t),next=hwNum('hwSet');
- if(prev===null)return alert('Er is nog geen eerdere Zibro SET geregistreerd. Bewaar eerst een gewone meting met de huidige SET.');
- if(next===null||Number.isNaN(next))return alert('Vul de nieuwe Zibro SET in.');
- if(Math.abs(prev-next)<.1)return alert('De Zibro SET is niet veranderd. Gebruik TEMPERATUURMETING OPSLAAN.');
- const when=hwNow(),m=hwReadMeasurement(when);if(!m)return;
- m.eventType='setChange';m.setChanged=true;m.previousSet=prev;m.setReason='';
- hwStoreMeasurement(m,t);hw56ClearOptionalFields();
- hw111ConfirmSaved(btn,'SET-WIJZIGING OPGESLAGEN');
- el('hw57ActionFeedback').textContent='✓ SET gewijzigd '+hw56N(prev,0)+' → '+hw56N(next,0)+'°C om '+String(when).slice(11,16)+'. De huidige livingtemperatuur is het vertrekpunt; meet straks opnieuw.';
-});
-let hw111PendingStop=null;
+ // De SET-wijziging is een apart meetmoment: oude SET tot aan dit punt,
+ // nieuwe SET vanaf dit punt. Geen (mogelijk verouderde) ROOM-waarde verplicht.
+ el('hw129ChangeSet').addEventListener('click',()=>{
+  const t=hwCurrent();if(!t)return alert('Start eerst een Zibro-test.');
+  const prev=hw111LastSet(t);if(prev===null)return alert('Er is geen huidige Zibro SET bekend.');
+  el('hw129NewSet').value=String(prev);
+  el('hw129Living').value=''; // een NIEUWE, actuele meting is vereist
+  el('hw130SetOutside').value=''; // nooit stilzwijgend een oudere weerwaarde gebruiken
+  el('hw129SetBox').classList.remove('hw57-hidden');
+  hw130RefreshSetWeather();
+  el('hw129NewSet').focus();
+ });
+ let hw130WeatherRequest=0;
+ let hw130OutsideMeta=null;
+ async function hw130RefreshSetWeather(){
+  const request=++hw130WeatherRequest;
+  const btn=el('hw130RefreshOutside'),status=el('hw130WeatherStatus'),field=el('hw130SetOutside');
+  btn.disabled=true;status.textContent='Buitentemperatuur ophalen…';hw130OutsideMeta=null;
+  try{
+   const observation=await window.hw114FetchKmi(8000);
+   if(request!==hw130WeatherRequest||el('hw129SetBox').classList.contains('hw57-hidden'))return;
+   if(!Number.isFinite(Number(observation.temperature)))throw Error('Geen geldige temperatuur');
+   field.value=nf(Number(observation.temperature),1);
+   hw130OutsideMeta={source:observation.source||'weerbron',estimated:!!observation.estimated,observedAt:observation.observedAt||new Date().toISOString()};
+   status.textContent=observation.estimated?'≈ Open-Meteo (benadering)':'✓ KMI-meting';
+  }catch(e){if(request===hw130WeatherRequest){status.textContent='Ophalen niet gelukt. Vul de buitentemperatuur zelf in.';}}
+  finally{if(request===hw130WeatherRequest)btn.disabled=false;}
+ }
+ el('hw130RefreshOutside').addEventListener('click',hw130RefreshSetWeather);
+ el('hw130SetOutside').addEventListener('input',()=>{++hw130WeatherRequest;el('hw130RefreshOutside').disabled=false;hw130OutsideMeta=null;el('hw130WeatherStatus').textContent='Handmatig ingevoerde buitentemperatuur';});
+ el('hw129CancelSet').addEventListener('click',()=>{++hw130WeatherRequest;el('hw129SetBox').classList.add('hw57-hidden');});
+ el('hw111SaveSet').addEventListener('click',()=>{
+  const t=hwCurrent(),btn=el('hw111SaveSet');if(!t||btn.disabled)return;
+  const prev=hw111LastSet(t);
+  const nextRaw=el('hw129NewSet').value.trim().replace(',','.');
+  const next=nextRaw===''?NaN:Number(nextRaw);
+  const livingRaw=el('hw129Living').value.trim().replace(',','.');
+  const living=livingRaw===''?NaN:Number(livingRaw);
+  if(prev===null)return alert('Er is geen huidige Zibro SET bekend.');
+  if(!Number.isFinite(next)||next<10||next>35)return alert('Vul een geldige nieuwe Zibro SET in (10–35°C).');
+  if(Math.abs(prev-next)<.1)return alert('De SET is niet veranderd. Kies een andere temperatuur.');
+  if(!Number.isFinite(living)||living<0||living>45)return alert('Meet en vul de huidige woonkamertemperatuur in (0–45°C).');
+  const when=hwNow();
+  const outsideText=el('hw130SetOutside').value.trim().replace(',','.');
+  const outside=outsideText===''?NaN:Number(outsideText);
+  if(!Number.isFinite(outside)||outside< -40||outside>55)return alert('Vul de actuele buitentemperatuur in of haal ze automatisch op.');
+  const m={id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),when,date:hwLocalDate(when),time:hwLocalTime(when),type:'gemeten',note:'',final:false,
+   eventType:'setChange',setChanged:true,previousSet:prev,setReason:'',set:next,living,outside,outsideSource:hw130OutsideMeta?.source||'handmatig',outsideObservedAt:hw130OutsideMeta?.observedAt||null,room:null,kitchen:null};
+  hwStoreMeasurement(m,t);hw56ClearOptionalFields();
+  // Laat reguliere volgende metingen automatisch de nieuwe instelling gebruiken.
+  el('hwSet').value=String(next);el('hwLiving').value=String(living).replace('.',',');
+  ++hw130WeatherRequest;el('hw129SetBox').classList.add('hw57-hidden');
+  const currentLabel=el('hw129SetCurrent');if(currentLabel)currentLabel.textContent=hw56N(next,0)+'°C';
+  hw111ConfirmSaved(btn,'SET-WIJZIGING OPGESLAGEN');
+  el('hw57ActionFeedback').textContent='✓ Zibro SET '+hw56N(prev,0)+' → '+hw56N(next,0)+'°C opgeslagen om '+String(when).slice(11,16)+'.';
+  syncTest();
+ });
+ let hw111PendingStop=null;
 el('hw57Stop').addEventListener('click',()=>{
  const t=hwCurrent();if(!t)return;
  if(db.hwActiveVentilation?.testId===t.id)return alert('Stop eerst de lopende verluchting. Daarna kun je de test beëindigen.');
@@ -3464,7 +3590,7 @@ function hw59ShowMonth(id,days,table,desc){
  host.append(graph,details);
  hw59MonthGraph(key,days,hw59Modes[key]||'hours',desc);
 }
-// v1.9.128 – echte ISO-kalenderweken en dagminimum buiten voor de Zibro.
+// v1.9.129 – echte ISO-kalenderweken en dagminimum buiten voor de Zibro.
 const hw120WeekNames=['Ma','Di','Wo','Do','Vr','Za','Zo'];
 const hw120DayMinCache=Object.create(null);
 const hw120PendingWeather=new Set();
@@ -3675,7 +3801,7 @@ function coolingAnalyze(){const ana=hw56Analyze(),cache=db.hwWeatherGaps||{},ext
  el('hw57WeatherBody').innerHTML=info+'<p class="hw57-note">Bron: Open-Meteo, historische uurgegevens voor Tienen. Dit zijn weergegevens buiten, geen metingen van de woonkamer.</p>';
 }
 el('hw57WeatherReload')?.addEventListener('click',async()=>{await Promise.all([hw56SyncWeather(true),syncOfflineWeather(true)]);v57Render();});
-// v1.9.128: het losse invoerformulier voor de temperatuur met Zibro uit is verwijderd.
+// v1.9.129: het losse invoerformulier voor de temperatuur met Zibro uit is verwijderd.
 // Bestaande db.hw57OfflineTemps blijven bewaard en bruikbaar voor de afkoelingsanalyse.
 // Bij de oude interface werd de knop "Weergegevens opnieuw controleren" al gebruikt. Alleen de nieuwe plaats is zichtbaar.
 // Geen gebeurtenis mag de resterende tank- of tariefberekeningen veranderen.
