@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.130: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.133: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -1053,7 +1053,7 @@ header small{font-size:12px}
 #hw129SetBox .hw129-buttons{display:flex;gap:8px;margin-top:12px}
 #hw129SetBox .hw129-buttons button{flex:1;min-width:0}
 #hw129SetCurrent{font-weight:750}
-/* v1.9.130: temperatuurvelden pas na START/STOP zichtbaar. */
+/* v1.9.133: temperatuurvelden pas na START/STOP zichtbaar. */
 #hw129SetBox .hw130-set-weather{margin-top:11px}
 #hw129SetBox .hw130-set-weather label{display:block;font-weight:650;font-size:13px;margin:0 0 6px}
 #hw129SetBox .hw130-weather-line{display:flex;flex-wrap:wrap;gap:7px}
@@ -1065,7 +1065,7 @@ header small{font-size:12px}
 #register #hw130VentEntry input{width:100%;box-sizing:border-box;margin-bottom:8px}
 #register #hw130VentEntry .hw129-buttons{display:flex;gap:8px}
 #register #hw130VentEntry .hw129-buttons button{flex:1;min-width:0}
-</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.130</span></header>
+</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.133</span></header>
 <section id="today"><div class="dashboard-inputs"><div class="card today-fields hw-today-compact"><h2>🏠 Vandaag</h2>
 <div class="hw-weather-head" id="hwWeatherTop">
  <div class="hw-weather-inline">
@@ -1841,6 +1841,157 @@ $('weatherProfile').value=db.profile||'custom';
 $('weatherProfile').addEventListener('change',()=>{const name=$('weatherProfile').value,profile=profileSettings[name];if(profile){for(const [id,value] of Object.entries(profile))$(id).value=value;db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));}boundPhaseHours();db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));db.profile=name;localStorage.setItem(KEY,JSON.stringify(db));markPending();});
 phaseIds.forEach(id=>$(id).addEventListener('input',()=>{if($('weatherProfile').value!=='custom'){$('weatherProfile').value='custom';db.profile='custom';localStorage.setItem(KEY,JSON.stringify(db))}}));
 
+// v1.9.133 — tankprognose op basis van echte cycli, SET–ROOM en buitentemperatuur.
+// De brandstand is een schatting op meetmomenten, geen continu gemeten vermogen.
+function hw131Observations(from,to){
+ const a=Date.parse(from),b=Date.parse(to);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return [];
+ const rows=[];
+ for(const t of db.zibroTests||[]){
+  const start=Date.parse(t.start);if(!Number.isFinite(start)||start>b)continue;
+  for(const m of t.measurements||[]){
+   const time=Date.parse(m.when||((m.date||'')+'T'+(m.time||'')));
+   if(!Number.isFinite(time)||time<a||time>b)continue;
+   const set=hw131Num(m.set),room=hw131Num(m.room),outside=hw131Num(m.outside);
+   if(set===null&&outside===null)continue;
+   rows.push({time,set,room,outside});
+  }
+ }
+ return rows.sort((a,b)=>a.time-b.time);
+}
+function hw131Num(v){if(v===null||v===undefined||v==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;}
+function hw131Profile(rows){
+ // v1.9.133: SET-ROOM EN weer samen beschrijven hoe zwaar de woning belast wordt.
+ // Deze fracties zijn alleen geobserveerde meetmomenten, geen verzonnen brandminuten.
+ let high=0,uncertain=0,transition=0,low=0,weather=0,weatherN=0,load=0,loadN=0,setSum=0,setN=0;
+ for(const m of rows){
+  if(m.set!==null&&m.room!==null){
+   const gap=m.set-m.room;
+   if(gap>=2.5)high++;
+   else if(gap>=1.5)uncertain++;
+   else if(gap>=.5)transition++;
+   else low++;
+  }
+  if(m.set!==null&&m.set>=5&&m.set<=35){setSum+=m.set;setN++;}
+  if(m.outside!==null&&m.outside>=-40&&m.outside<=45){
+   weather+=m.outside;weatherN++;
+   if(m.set!==null&&m.set>=5&&m.set<=35){load+=m.set-m.outside;loadN++;}
+  }
+ }
+ const n=high+uncertain+transition+low;
+ return {high:n?high/n:null,uncertain:n?uncertain/n:null,transition:n?transition/n:null,low:n?low/n:null,
+  outside:weatherN?weather/weatherN:null,set:setN?setSum/setN:null,heatDemand:loadN?load/loadN:null,
+  count:n,weatherCount:weatherN};
+}
+function hw131CycleProfile(c){return hw131Profile(hw131Observations(c.startAt,c.endAt));}
+function hw131LatestProfile(){
+ const now=Date.now(),active=hwCurrent();
+ // Oude of verwijderde tests mogen de actuele toestand niet bepalen.
+ let recent=[];
+ if(active){recent=(active.measurements||[]).map(m=>({time:Date.parse(m.when),set:hw131Num(m.set),room:hw131Num(m.room),outside:hw131Num(m.outside)})).filter(m=>Number.isFinite(m.time)&&m.time<=now+120000&&now-m.time<=4*3600000).sort((a,b)=>b.time-a.time).slice(0,4);}
+ if(!recent.length){
+  for(const t of (db.zibroTests||[]).slice().reverse()){
+   if(t.status==='active')continue;
+   const m=(t.measurements||[]).at(-1);const time=Date.parse(m?.when||'');
+   if(Number.isFinite(time)&&time<=now&&now-time<=2*3600000){recent=[{time,set:hw131Num(m?.set),room:hw131Num(m?.room),outside:hw131Num(m?.outside)}];break;}
+  }
+ }
+ const p=hw131Profile(recent);
+ // Gebruik bij voorkeur de recentste gemeten ROOM/SET en een recent weerbericht.
+ const latest=recent[0];if(latest&&latest.set!==null&&latest.room!==null){
+  const gap=latest.set-latest.room;
+  p.high=gap>=2.5?1:0;
+  p.uncertain=gap>=1.5&&gap<2.5?1:0;
+  p.transition=gap>=.5&&gap<1.5?1:0;
+  p.low=gap<.5?1:0;
+  p.count=1;
+ }
+ const fetched=Date.parse(db.settings?.currentOutsideFetchedAt||'');
+ if(Number.isFinite(fetched)&&now-fetched>=0&&now-fetched<=3*3600000){
+  const out=hw131Num(db.settings?.currentOutside);
+  if(out!==null&&out>=-40&&out<=45)p.outside=out;
+ }
+ // Een verse SET + verse buitentemperatuur geven een indicatie van de warmtevraag.
+ // Zo maakt de vergelijking onderscheid tussen 5°C en 10°C bij exact dezelfde ROOM.
+ if(latest?.set!==null&&latest?.set!==undefined&&p.outside!==null)
+  p.heatDemand=latest.set-p.outside;
+ return p;
+}
+function hw131SimilarRate(cycles,target){
+ if(!cycles.length)return null;
+ const last=cycles.length-1;
+ let weighted=0,total=0;
+ for(let i=0;i<cycles.length;i++){
+  const c=cycles[i],r=Number(c.litres)/Number(c.hours),p=hw131CycleProfile(c);
+  if(!Number.isFinite(r)||r<=0)continue;
+  let similarity=1;
+  // Het verschil SET-ROOM is de sterkste aanwijzing voor het actuele vermogen.
+  // >=3°C is volgens praktijkwaarneming hoog; 2°C blijft onzeker.
+  if(target&&target.high!==null&&p.high!==null){
+   const distance=3.3*Math.abs(target.high-p.high)
+    +1.4*Math.abs(target.uncertain-p.uncertain)
+    +0.65*Math.abs(target.transition-p.transition);
+   const reliability=Math.min(1,p.count/5);
+   similarity*=Math.exp(-distance*reliability);
+  }
+  // Buiten is GEEN kleine bijfactor: een verschil van 5°C beïnvloedt de
+  // vergelijkbaarheid merkbaar. Geen fictieve litercorrecties invoeren.
+  if(target&&target.outside!==null&&p.outside!==null){
+   const weatherReliability=Math.min(1,p.weatherCount/5);
+   const weatherDistance=Math.abs(target.outside-p.outside);
+   similarity*=Math.exp(-weatherDistance/5*weatherReliability);
+  }
+  // Koppel de warmtevraag (SET - buiten) aan de ROOM-status. Dezelfde SET/ROOM
+  // bij kouder weer kan een andere, langer durende warmtebelasting betekenen.
+  if(target&&target.heatDemand!==null&&p.heatDemand!==null){
+   const reliability=Math.min(1,p.weatherCount/5);
+   const demandDistance=Math.abs(target.heatDemand-p.heatDemand);
+   const stress=1+0.35*(target.high??0)+0.15*(target.uncertain??0);
+   similarity*=Math.exp(-demandDistance/10*stress*reliability);
+  }
+  // Recente VOLLEDIGE tanks wegen zwaarder, maar omstandigheden kunnen een
+  // oude vergelijkbare cyclus boven een nieuwe onvergelijkbare cyclus brengen.
+  const recency=Math.pow(1.7,i-last);
+  const weight=recency*Math.max(.015,similarity);
+  weighted+=weight*r;total+=weight;
+ }
+ return total?weighted/total:null;
+}
+function hw131TankForecast(startAt,endAt){
+ const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-5);
+ if(!cycles.length)return null;
+ const base=hw131SimilarRate(cycles,null);
+ if(!base)return null;
+ const future=hw131LatestProfile();
+ const nextRate=hw131SimilarRate(cycles,future)||base;
+ // De verbruikte liters per brandbeurt bepalen: latere weerswissels herschrijven
+ // niet alle voorgaande branduren alsof de omstandigheden altijd gelijk waren.
+ const from=Date.parse(startAt),until=Date.parse(endAt);
+ const runs=(db.zibroRuns||[]).map(r=>hwRunInterval(r)).filter(Boolean);
+ const active=(db.zibroTests||[]).filter(t=>t.status==='active'&&t.start).map(t=>[Date.parse(t.start),until]);
+ const intervals=[...runs,...active].filter(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>from&&x[0]<until).sort((a,b)=>a[0]-b[0]);
+ let consumed=0,lastEnd=from,minutes=0;
+ for(const [a,b] of intervals){
+  const lo=Math.max(from,a,lastEnd),hi=Math.min(until,b);if(!(hi>lo))continue;
+  const observations=hw131Observations(new Date(lo).toISOString(),new Date(hi).toISOString());
+  // Verdeel in stukken van maximaal één uur. Een losse ROOM-meting mag niet
+  // automatisch de volledige (mogelijk lange) brandbeurt voorstellen.
+  for(let cursor=lo;cursor<hi;){
+   const stop=Math.min(hi,cursor+3600000),middle=(cursor+stop)/2;
+   const nearest=observations.reduce((best,m)=>{
+    const distance=Math.abs(m.time-middle);
+    if(distance>90*60000)return best;
+    return !best||distance<best.distance?{m,distance}:best;
+   },null);
+   const profile=nearest?hw131Profile([nearest.m]):null;
+   const rate=hw131SimilarRate(cycles,profile)||base;
+   consumed+=(stop-cursor)/3600000*rate;cursor=stop;
+  }
+  minutes+=(hi-lo)/60000;lastEnd=hi;
+ }
+ const remaining=Math.max(0,7-consumed);
+ return {minutes:Math.round(minutes),used:consumed,remaining,rate:nextRate,remainingMinutes:Math.max(0,Math.round(remaining/nextRate*60)),cycles:cycles.length,hasCondition:future.count>0||future.outside!==null};
+}
+
 const zNumber=id=>{const raw=$(id).value.trim().replace(',','.');return raw===''?null:(Number.isFinite(Number(raw))?Number(raw):NaN)};
 function zRender(){const fmt=n=>n==null?'—':Number(n).toLocaleString('nl-BE',{maximumFractionDigits:2})+'°C';
 const oldLogs=db.zibroLogs.filter(x=>!x.testId||!db.zibroTests.some(t=>t.id===x.testId));
@@ -1851,17 +2002,16 @@ const minutes=cycleStart?hwCycleUsage(cycleStart,hwLocalISO()).minutes:0;
 const recentRuns=cycleStart?relevantRuns.filter(r=>{const p=hwRunInterval(r);return p&&p[1]>new Date(cycleStart).getTime();}):[];
 // 7 liter is de afgesproken volle vulling. Enkel de twee (of meer) geldige tankcycli tellen mee.
 const validCycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt)));
-const recentCycles=validCycles.slice(-3);
-const weights=recentCycles.map((_,i)=>Math.pow(2,i));
-const weightSum=weights.reduce((a,b)=>a+b,0);
-const recentRate=weightSum?recentCycles.reduce((sum,c,i)=>sum+(Number(c.litres)/Number(c.hours))*weights[i],0)/weightSum:null;
-const estimatedUsed=recentRate?minutes/60*recentRate:null;
-const estimatedLeft=estimatedUsed===null?null:Math.max(0,7-estimatedUsed);
-const remainingMinutes=estimatedLeft===null?null:Math.max(0,Math.round(estimatedLeft/recentRate*60));
+const forecast=cycleStart?hw131TankForecast(cycleStart,hwLocalISO()):null;
+const recentCycles=validCycles.slice(-5);
+const recentRate=forecast?.rate??null;
+const estimatedUsed=forecast?.used??null;
+const estimatedLeft=forecast?.remaining??null;
+const remainingMinutes=forecast?.remainingMinutes??null;
 const durationText=m=>Math.floor(m/60)+' u '+String(m%60).padStart(2,'0')+' min';
 let remainingText=remainingMinutes===null?'Nog onvoldoende tankgegevens':(estimatedLeft<=0.2?'Mogelijk bijna leeg':'± '+durationText(remainingMinutes));
 let remainingHint=remainingMinutes===null?'Registreer een volledige tankcyclus om een schatting te krijgen.':
- 'Indicatieve schatting op basis van '+recentCycles.length+' tankcycli (recentere wegen zwaarder). Lopende test telt mee. Dit veronderstelt 7 liter beschikbaar na de laatste vulling en dat eerdere cycli tot bijna leeg zijn gebruikt. De Zibro meet geen tankpeil; koude en vermogen kunnen het resultaat veranderen. Een tankwaarschuwing gaat altijd voor.';
+ 'Indicatieve schatting op basis van '+recentCycles.length+' geldige tankcycli, SET, ROOM en buitentemperatuur waar gemeten. Recente en vergelijkbare cycli wegen zwaarder. Hoog vermogen zeer waarschijnlijk bij SET–ROOM ≥ 3°C; bij 2°C onzeker, bij 1°C wisselend of laag, bij 0°C meestal laag. Alleen meetmomenten zijn bekend, geen continu gemeten brandstanden of tankpeil. Een tankwaarschuwing gaat altijd voor.';
 if(db.tank?.status==='warning')remainingText='⚠️ Tankwaarschuwing: bijna leeg';
 const hwHistoricDiscrepancies=hwMeasuredCycles().filter(c=>{try{return Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))>2}catch(_){return false}});
 if(hwHistoricDiscrepancies.length)remainingHint+=' ⚠️ '+hwHistoricDiscrepancies.length+' oudere tankcyclus/cycli verschillen van de opgeslagen branduren. De historische cijfers zijn niet automatisch aangepast.';
@@ -1999,7 +2149,7 @@ function hw56WeatherGaps(){
  }
  return out;
 }
-// v1.9.130: echte start-/stopmetingen van verluchting vormen meetgrenzen.
+// v1.9.133: echte start-/stopmetingen van verluchting vormen meetgrenzen.
 // De volledige meetperiode wordt niet meer afgekeurd wanneer vóór/na verluchten
 // zuivere meetstukken overblijven. Tijdens een open raam blijft de prognose voorzichtig.
 function hw130AnalysisMeasures(t){
@@ -3393,7 +3543,7 @@ function hw110UpdateVentButtons(){
  if(ongoing)label.textContent='🌬️ VERLUCHTING LOOPT sinds '+String(vent.start).slice(11,16)+'. Begin living: '+hw56N(vent.startLiving,1)+'°C. Vul bij het sluiten opnieuw de actuele livingtemperatuur in.';
  else if(label?.textContent?.startsWith('🌬️ VERLUCHTING LOOPT'))label.textContent='';
 }
-// v1.9.130: eerst start/stop kiezen, dan de echte temperatuur bevestigen.
+// v1.9.133: eerst start/stop kiezen, dan de echte temperatuur bevestigen.
 let hw130VentMode=null;
 function hw130VentHide(){hw130VentMode=null;el('hw130VentEntry').classList.add('hw57-hidden');}
 function hw130VentShow(mode){

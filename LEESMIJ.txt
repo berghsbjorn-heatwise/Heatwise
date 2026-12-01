@@ -1,22 +1,18 @@
-HeatWise v1.9.130 — gerichte update
+HEATWISE v1.9.133 — weersinvloed én SET/ROOM in tankprognose
 
-INHOUD
-- index.html
-- sw.js
+Gebaseerd op v1.9.132. De kaart "Geschatte resterende branduren" en de rest van de app blijven visueel ongewijzigd.
 
-WIJZIGINGEN
-1. Zibro SET veranderen: huidige SET -> ZIBRO SET VERANDEREN -> nieuwe SET, actuele woonkamer en automatisch opgehaalde buitentemperatuur -> ZIBRO SET OPSLAAN. Bij mislukte ophaling kun je de buitentemperatuur zelf invullen. De bestaande SET-analyses en voorspellingen blijven het tijdstip als meetgrens gebruiken.
-2. Verluchten: druk START VERLUCHTING en bevestig de woonkamertemperatuur; druk bij sluiten STOP VERLUCHTING en bevestig opnieuw de actuele temperatuur. Ook dezelfde waarde is toegestaan. Begin/eind, duur en verschil worden vastgelegd. De analyse kan bruikbare opwarmperioden vóór en na een verluchting afzonderlijk gebruiken; de periode met een open raam wordt niet als gewone opwarming behandeld.
-3. Petroleumgrafiek: verbeterde ruimte voor het blauwe minimumprijslabel onder het laagste meetpunt. Eerste/laatste labels blijven binnen de volledige SVG; tijdens horizontaal schuiven schuiven labels normaal mee.
-4. Cacheversie gewijzigd zodat de update opnieuw geladen kan worden.
+De prognose vergelijkt werkelijke tankcycli nu veel sterker op drie samenhangende factoren:
+- SET minus ROOM (>=3°C: sterke aanwijzing hoog vermogen; 2°C: onzeker).
+- De buitentemperatuur (5°C verschil telt nu duidelijk zwaarder).
+- De warmtevraag SET minus buitentemperatuur, in combinatie met SET-ROOM.
 
-INSTALLATIE
-1. Maak eerst een JSON-back-up van alle HeatWise-gegevens.
-2. Upload beide bestanden naar de hoofdmap van de GitHub-repository en vervang de bestaande versies.
-3. Open de app opnieuw en herlaad ze als de oude versie nog in cache zit.
+De werkelijke brandduur en de bijgevulde liters van voltooide tanks blijven de enige verbruiks-ijkpunten. Geen verzonnen liters/uur per brandstand. Een losse ROOM-meting wordt niet achteraf aan een volledige brandbeurt toegekend. Bij weinig vergelijkbare meetgegevens blijft de voorspelling onzeker.
 
-CONTROLE
-JavaScript-syntaxis gecontroleerd; 5 en 30 minuten verluchting en SET-grensgevallen als logische codeproeven uitgevoerd. Geen volledige visuele Android-browsertest uitgevoerd.
+Installeren:
+1. Maak voor de zekerheid eerst een JSON-back-up.
+2. Pak de ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub.
+3. Commit de wijzigingen. Sluit HeatWise volledig af en open opnieuw.
+4. Vergelijk bij nieuwe tests de resterende brandtijd met de werkelijkheid.
 
-LET OP
-De bestaande gegevens worden niet gewist. Omdat analyses met temperatuurgrenzen tijdens verluchting nu anders omgaan, kunnen prognoses en aantallen vergelijkbare opwarmtests wijzigen. Bewaar de JSON-back-up.
+Teststatus: broncode-syntaxcontrole en gerichte JavaScript-simulatietests; geen volledige toestel-/browser-test.
