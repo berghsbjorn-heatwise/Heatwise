@@ -1,18 +1,7 @@
-HeatWise v1.9.134 - kostenberekening Zibro
+HeatWise v1.9.135 – herstelupdate
 
-Gebaseerd op de werkende versie v1.9.133.
+Maak eerst een veiligheidskopie in HeatWise. Pak deze ZIP uit en upload index.html en sw.js naar de hoofdmap van GitHub.
 
-Nieuw:
-- Maandelijkse geschatte Zibro-kosten, dagkosten en kosten in de weekgrafiek gebruiken dezelfde verbruikslogica als de tankprognose.
-- Voor elk geregistreerd brandinterval (in stukken van maximaal 1 uur) worden bruikbare SET-, ROOM- en buitentemperatuurmetingen meegenomen.
-- Bij ontbrekende nabije temperatuurgegevens gebruikt HeatWise de referentie van geldige volledige tankcycli.
-- Werkelijke branduren, tankcycli en temperatuurmetingen worden niet gewijzigd.
-- De bestaande grafiek en de tankprognose blijven uiterlijk ongewijzigd.
-- De kosten zijn nog steeds schattingen: er is geen doorlopende brandstandmeting. Historische bedragen kunnen bij nieuwe tankcycli wijzigen.
+Wijzigingen: gedeelde kostenberekening voor dag, maand en totaal; metingen uitsluitend binnen juiste test/brandbeurt; 7 liter per gecontroleerde afgesloten tank; gekoppelde verwijderingen; eenvoudigere JSON-back-up en herstelknop.
 
-Installatie:
-1. Maak eerst een JSON-back-up van HeatWise.
-2. Upload index.html en sw.js naar de hoofdmap van de GitHub-repository.
-3. Sluit HeatWise volledig af en open opnieuw. Controleer dat v1.9.134 wordt weergegeven.
-
-Controle: JavaScript-syntaxiscontrole en berekeningstest met oudere back-up uitgevoerd. Geen volledige browser- of smartphonetest.
+De update importeert geen gegevens automatisch en wist geen bestaande geschiedenis.
