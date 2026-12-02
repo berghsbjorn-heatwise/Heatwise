@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.138: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.142: eindcontrole; veilige opslag en back-up; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -973,7 +973,8 @@ header small{font-size:12px}
 </style>
 <style id="hw113Styles">
 /* v1.9.112: compacte Zibro-opwarmprognose */
-#hw57Analysis .hw62-intro,#hw57Analysis #hw62Origin{display:none!important}
+#hw57Analysis .hw62-intro{display:none!important}
+#hw57Analysis #hw62Origin{font-size:11px;opacity:.8;margin:4px 0;}
 #hw62Forecast .hw62-count{margin:9px 0 0;font-size:12px;color:#cad8de;font-weight:650}
 #hw62Forecast .hw62-metrics{margin-bottom:4px}
 /* v1.9.129: rustige prijslijn met één oranje recentste prijs. */
@@ -1510,51 +1511,96 @@ header small{font-size:12px}
 <script>const hwTempDisplay=value=>Number(value).toLocaleString('nl-BE',{maximumFractionDigits:2});
 const hwDateText=v=>String(v??'').replace(/\b(20\d{2})-(\d{2})-(\d{2})\b/g,(_,y,m,d)=>d+'/'+m+'/'+y.slice(2)).replace('T',' ');
 
-const $=id=>document.getElementById(id),KEY='heatwise-v1';const hwExistingStorage=localStorage.getItem(KEY)!==null;let db;try{db=JSON.parse(localStorage.getItem(KEY))||{sessions:[],refills:[],settings:{}}}catch{db={sessions:[],refills:[],settings:{}}}db.sessions=db.sessions||[];db.tests=db.tests||[];db.refills=db.refills||[];db.settings=db.settings||{};db.zibroTests=db.zibroTests||[];db.zibroLogs=db.zibroLogs||[];
+const $=id=>document.getElementById(id),KEY='heatwise-v1';let db;
+let hwRawStorage=null,hwStorageReadError=null;
+try{hwRawStorage=localStorage.getItem(KEY);}catch(e){hwStorageReadError=e;}
+let hwExpectedStorage=hwRawStorage,hwStorageBlocked=false;
+function hwStorageStop(message){
+ hwStorageBlocked=true;
+ if(document.getElementById('hwStorageWarning'))return;
+ const pane=document.createElement('main');pane.id='hwStorageWarning';pane.setAttribute('role','alert');pane.style.cssText='font:16px system-ui;padding:24px;position:fixed;inset:0;background:#fff;color:#222;z-index:2147483647;overflow:auto';
+ const title=document.createElement('h1');title.textContent='HeatWise: opslaan gestopt';
+ const text=document.createElement('p');text.textContent=message+' De laatst opgeslagen gegevens worden niet overschreven. Bewaar zo nodig de gegevens van dit scherm als afzonderlijke herstelkopie (niet automatisch importeren). Sluit andere HeatWise-vensters en open de app opnieuw.';
+ const download=document.createElement('button');download.textContent='Bewaar herstelkopie van dit scherm';download.onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=url;a.download='heatwise-niet-bevestigde-herstelkopie.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ pane.append(title,text,download);document.body.append(pane);pane.tabIndex=-1;pane.focus();for(const child of document.body.children)if(child!==pane)child.inert=true;
+}
+function hwCheckStorage(){
+ if(hwStorageBlocked)throw Error('Opslag geblokkeerd; heropen HeatWise.');
+ let current;try{current=localStorage.getItem(KEY);}catch(e){hwStorageStop('De opslag is niet toegankelijk.');throw e;}
+ if(current!==hwExpectedStorage){hwStorageStop('De gegevens zijn intussen in een ander venster gewijzigd.');throw Error('Verouderde gegevens; opslaan geweigerd.');}
+}
+function hwPersist(candidate=db){
+ hwCheckStorage();const raw=JSON.stringify(candidate);
+ if(raw===hwExpectedStorage)return;
+ try{localStorage.setItem(KEY,raw);}catch(e){hwStorageStop('Opslaan is mislukt, mogelijk door onvoldoende opslagruimte.');throw e;}
+ hwExpectedStorage=raw;
+}
+function hwResetStorage(){hwCheckStorage();try{localStorage.removeItem(KEY);}catch(e){hwStorageStop('Wissen is mislukt.');throw e;}hwExpectedStorage=null;}
+window.addEventListener('storage',e=>{if((e.key===KEY||e.key===null)&&!hwStorageBlocked){try{hwCheckStorage();}catch(_){}}});
+try{
+ if(hwStorageReadError)throw hwStorageReadError;
+ db=hwRawStorage===null?{sessions:[],refills:[],settings:{}}:JSON.parse(hwRawStorage);
+ if(!db||typeof db!=='object'||Array.isArray(db))throw Error('Ongeldige opgeslagen gegevens');
+ for(const field of ['sessions','refills','tests','zibroTests','zibroRuns','zibroCycles','zibroLogs','bellfiresTests','mixedTests'])if(db[field]!=null&&(!Array.isArray(db[field])||db[field].some(r=>!r||typeof r!=='object'||Array.isArray(r))))throw Error('Ongeldige opgeslagen '+field);
+ if(db.settings!=null&&(typeof db.settings!=='object'||Array.isArray(db.settings)))throw Error('Ongeldige instellingen');
+}catch(e){
+ // Keep the original value untouched. Never write empty data over damaged storage.
+ db=null;
+ const showRecovery=()=>{document.title='HeatWise herstel';const pane=document.createElement('main');pane.style.cssText='font:16px system-ui;padding:20px;position:fixed;inset:0;background:#fff;color:#222;z-index:2147483647;overflow:auto';pane.innerHTML='<h1>HeatWise: gegevenscontrole</h1><p>De opgeslagen gegevens konden niet veilig worden geopend. Ze zijn niet gewijzigd. Bewaar eerst een herstelkopie.</p><button id="hwRawDownload">Bewaar oorspronkelijke gegevens</button>';document.body.replaceChildren(pane);pane.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([hwRawStorage],{type:'application/json'}));a.download='heatwise-herstel.json';a.click();};};
+ showRecovery();document.addEventListener('DOMContentLoaded',showRecovery,{once:true});
+ throw Error('HeatWise gestopt om bestaande opslag te beschermen');
+}
+db.sessions=db.sessions||[];db.tests=db.tests||[];db.refills=db.refills||[];db.settings=db.settings||{};db.zibroTests=db.zibroTests||[];db.zibroLogs=db.zibroLogs||[];
 // Preserve all stored temperature observations, including unlinked historical ones.
 db.zibroRuns=db.zibroRuns||[];db.zibroCycles=db.zibroCycles||[];
-// v1.9.47: oude, niet meer zichtbare registraties horen niet in het overzicht of een back-up.
-// Deze oude opslag (tests/sessions) staat los van de zichtbare Bellfires-, Zibro- en gemengde tests.
-// Herhaal de opschoning ook bij import/export: een oude back-up mag ze niet terugbrengen.
-// v1.9.80: legacy observations are historical records, never silently erase them.
-// Retained as a compatibility helper for old callers, deliberately non-destructive.
-function hwRemoveHiddenLegacyTests(data){return data;}
-function hwIsInvalidThirdTank(c){
- return !!c && String(c.startAt||'').slice(0,16)==='2026-11-03T13:29'
-  && String(c.endAt||'').slice(0,16)==='2026-11-08T23:06'
-  && Math.abs(Number(c.litres)-7)<0.01
-  && Math.abs((Number(c.minutes)||Number(c.hours)*60)-1175)<=1;
-}
-// Never delete cycles or refills on app launch, export, or import.
-function hwCorrectInvalidThirdTank(data){return data;}
 // v1.9.85: Reject invalid negative gas consumption or tariffs from cost summaries.
 // v1.9.84: Never fabricate legacy observations or tank starts on opening an existing installation.
 // Historical observations already present in a backup remain untouched.
-db.deletedInitialLogIds=db.deletedInitialLogIds||[];db.bellfiresTests=db.bellfiresTests||[];db.mixedTests=db.mixedTests||[];
-localStorage.setItem('heatwise-v1',JSON.stringify(db));
+db.bellfiresTests=db.bellfiresTests||[];db.mixedTests=db.mixedTests||[];
+try{hwPersist();}catch(_){}
 // v1.9.48: one consistent tank-cycle source of truth; no extra localStorage key.
 const hwLocalISO=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'T'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
 const hwDateOnly=()=>hwLocalISO().slice(0,10);
-const hwNumber=v=>{const n=Number(String(v??'').trim().replace(',','.'));return Number.isFinite(n)?n:NaN};
+const HW_TIENEN_WEATHER_LOCATION=Object.freeze({latitude:'50.8074',longitude:'4.9378'});
+const HW_TIENEN_WEATHER_KEY=HW_TIENEN_WEATHER_LOCATION.latitude+','+HW_TIENEN_WEATHER_LOCATION.longitude;
+const hwNumber=v=>{if(typeof v!=='number'&&typeof v!=='string')return NaN;const raw=String(v).trim().replace(',','.');if(!raw)return NaN;const n=Number(raw);return Number.isFinite(n)?n:NaN};
 const hwFmt=(v,d=2)=>Number(v).toLocaleString('nl-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
+// Strict local calendar dates; reject JS rollover (e.g. 31 February).
+function hwValidDate(v){
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const [y,m,d]=v.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d));
+ return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d;
+}
+function hwValidClock(v){return typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);}
+function hwValidStamp(v){return typeof v==='string'&&hwValidDate(v.slice(0,10))&&/^T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v.slice(10))&&Number.isFinite(Date.parse(v));}
 function hwRunInterval(r){
- if(!r||!r.date||!r.start||!r.end)return null;
+ if(!r||!hwValidDate(r.date)||!hwValidClock(r.start)||!hwValidClock(r.end))return null;
+ const elapsed=r.minutes;
+ if(typeof elapsed!=='number'||!Number.isFinite(elapsed)||elapsed<=0)return null;
+ if(r.startAt!==undefined||r.endAt!==undefined){
+  if(!hwValidStamp(r.startAt)||!hwValidStamp(r.endAt)||r.startAt.slice(0,10)!==r.date||r.startAt.slice(11,16)!==r.start||r.endAt.slice(11,16)!==r.end)return null;
+  const a=Date.parse(r.startAt),b=Date.parse(r.endAt);
+  return b>a&&Math.abs((b-a)/60000-elapsed)<=1?[a,b]:null;
+ }
  const a=new Date(r.date+'T'+r.start+':00');let b=new Date(r.date+'T'+r.end+':00');
  if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime()))return null;
- if(b<=a)b.setDate(b.getDate()+1);
- // Multi-day Zibro tests store total elapsed minutes; an end clock alone
- // otherwise truncates a 35-hour run to 11 hours at the next midnight.
- const elapsed=Number(r.minutes);
- if(r.source==='zibroTest'&&Number.isFinite(elapsed)&&elapsed>24*60&&elapsed<=7*24*60){
-   b=new Date(a.getTime()+elapsed*60000);
- }
+ if(b<a)b.setDate(b.getDate()+1);
+ // Old records only store clock minutes. Use the duration for explicit multi-day tests.
+ if((r.source==='zibroTest'||r.source==='mixedTest')&&elapsed>=1440&&elapsed<=7*1440)b=new Date(a.getTime()+elapsed*60000);
+ if(b<=a||Math.abs((b-a)/60000-elapsed)>1)return null;
  return [a.getTime(),b.getTime()];
 }
+function hwRunOverlaps(candidate,runs=db.zibroRuns){return runs.some(r=>{const p=hwRunInterval(r);return p&&candidate[0]<p[1]&&candidate[1]>p[0]});}
+function hwLiveMixedSegments(device){return (db.mixedTests||[]).filter(t=>t.status==='active').flatMap(t=>(t.segments||[]).filter(s=>s.device===device&&!s.end));}
+function hwLiveZibroIntervals(until){return [
+ ...(db.zibroTests||[]).filter(t=>t.status==='active'&&t.start).map(t=>({id:t.id,testId:t.id,period:[Date.parse(t.start),until]})),
+ ...hwLiveMixedSegments('zibro').map(s=>({id:s.id,testId:null,period:[Date.parse(s.start),until]}))
+ ];}
 function hwCycleUsage(startAt,endAt){
  const from=new Date(startAt).getTime(),to=new Date(endAt).getTime();
  if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return {minutes:0,overlap:false,coverage:0};
  const recorded=(db.zibroRuns||[]).map(r=>({r,period:hwRunInterval(r)}));
- const active=(db.zibroTests||[]).filter(t=>t.status==='active'&&t.start).map(t=>({r:{source:'activeTest',id:t.id},period:[new Date(t.start).getTime(),to]}));
+ const active=hwLiveZibroIntervals(to).map(x=>({r:{source:'activeTest',id:x.id},period:x.period}));
  const intervals=[...recorded,...active].filter(x=>x.period&&Number.isFinite(x.period[0])&&x.period[1]>from&&x.period[0]<to).sort((a,b)=>a.period[0]-b.period[0]);
  let minutes=0,lastEnd=-Infinity,overlap=false;
  for(const {r,period:[a,b]} of intervals){
@@ -1571,38 +1617,6 @@ function hwAllRegisteredRunMinutes(){
  let total=0,end=-Infinity;
  for(const [a,b] of intervals){total+=Math.max(0,b-Math.max(a,end))/60000;end=Math.max(end,b);}
  return Math.round(total);
-}
-// v1.9.76: reconcile legacy tank-cycle summaries with the recorded start/end times.
-// Never modify raw heating runs; preserve every original cycle value for audit/recovery.
-function hwReconcileTankCycles(){
- if(!Array.isArray(db.zibroCycles)||!db.zibroCycles.length)return;
- const changes=[];
- for(const c of db.zibroCycles){
-  if(!c.startAt||!c.endAt||!Number.isFinite(Number(c.litres))||Number(c.litres)<=0)continue;
-  const computed=hwCycleUsage(c.startAt,c.endAt);
-  if(!computed.minutes)continue;
-  const oldMinutes=Number(c.minutes??Math.round(Number(c.hours)*60));
-  if(!Number.isFinite(oldMinutes)||Math.abs(oldMinutes-computed.minutes)<=2)continue;
-  changes.push({c,computed,oldMinutes});
- }
- if(!changes.length)return;
- try{
-  const key='heatwise-recovery-before-tank-reconciliation-v1976';
-  if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(db));
- }catch(e){return;} // Do not rewrite history without a recovery copy.
- for(const {c,computed,oldMinutes} of changes){
-  if(!c.hwOriginalTankCalculation)c.hwOriginalTankCalculation={minutes:c.minutes,hours:c.hours,rate:c.rate,runCount:c.runCount,overlapDetected:c.overlapDetected};
-  c.minutes=computed.minutes;c.hours=computed.minutes/60;c.rate=Number(c.litres)/c.hours;
-  c.runCount=computed.coverage;c.overlapDetected=computed.overlap;
-  c.hwReconciledAt='2026-11-17';c.hwReconciledReason='Brandbeurten opnieuw verdeeld op tankwisseltijdstip';
-  for(const r of db.refills||[]){if(String(r.cycleId||r.id)===String(c.id))r.hours=c.hours;}
- }
- try{localStorage.setItem('heatwise-v1',JSON.stringify(db));}catch(e){}
-}
-// v1.9.80: oude cycli niet automatisch herschrijven; twijfelachtige cycli blijven zichtbaar maar tellen niet mee voor prognoses.
-function hwTankCycleIsUncertain(c){
- const start=String(c?.startAt||'').slice(0,10);
- return (String(c?.startAt||'').startsWith('2026-11-08T23:06')&&String(c?.endAt||'').startsWith('2026-11-12T18:01'))||(String(c?.startAt||'').startsWith('2026-11-12T18:01')&&String(c?.endAt||'').startsWith('2026-11-17T12:49'))||hwIsInvalidThirdTank(c);
 }
 // A cycle closed during a running test can be trusted after that test is finished,
 // but only when its completed run crosses the refill boundary and confirms the exact minutes.
@@ -1624,37 +1638,49 @@ function hwCycleMatchesRegisteredRuns(c){
  const stored=Number(c.minutes??Math.round(Number(c.hours)*60));
  return Number.isFinite(stored)&&stored>0&&!usage.overlap&&usage.minutes>0&&Math.abs(usage.minutes-stored)<=2;
 }
-// v1.9.137: the recent fully emptied 7L tank has a documented 5-minute
-// difference because a mistaken test was deleted from the restored backup.
-// Derive the effective burn minutes from the surviving real runs. Preserve the
-// original cycle record unchanged, and do not relax validation for other tanks.
-function hw135EffectiveCycle(c){
- if(c?.id!=='cycle-1796160828052'||String(c.startAt)!=='2026-11-29T22:45:53'||String(c.endAt)!=='2026-12-01T22:33:00'||Number(c.litres)!==7||c.refilledEarly!==false||c.includesActiveAtRefill!==true)return c;
- const usage=hwCycleUsage(c.startAt,c.endAt);
- if(usage.overlap||usage.minutes<=0||Math.abs(Number(c.minutes)-usage.minutes)!==5)return c;
- const crossed=(db.zibroRuns||[]).some(r=>{const p=hwRunInterval(r),bound=Date.parse(c.endAt);return r.source==='zibroTest'&&p&&p[0]<bound&&p[1]>bound;});
- if(!crossed)return c;
- return {...c,minutes:usage.minutes,hours:usage.minutes/60,rate:7/(usage.minutes/60),hw135UsingCorrectedMinutes:true};
+// Every tank is checked by the same rules. No historical identifiers or date exceptions.
+function hwTankCycleIssues(c){
+ const issues=[];
+ const start=Date.parse(c?.startAt),end=Date.parse(c?.endAt);
+ const minutes=Number(c?.minutes??Math.round(Number(c?.hours)*60)),hours=Number(c?.hours),litres=Number(c?.litres),rate=Number(c?.rate);
+ if(!hwValidStamp(c?.startAt)||!hwValidStamp(c?.endAt)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)issues.push('ongeldige tankperiode');
+ if(!c?.id||db.zibroCycles.filter(x=>x.id===c.id).length!==1)issues.push('dubbele of ontbrekende tank-ID');
+ if(db.zibroCycles.some(x=>x!==c&&Date.parse(x.startAt)<end&&Date.parse(x.endAt)>start))issues.push('overlappende tankcycli');
+ if(c?.refilledEarly===true)issues.push('niet leeg bijgevuld');
+ if(!Number.isFinite(litres)||Math.abs(litres-7)>=0.01)issues.push('geen volledige 7-litercyclus');
+ if(!Number.isFinite(minutes)||minutes<=0||!Number.isFinite(hours)||hours<=0||Math.abs(hours*60-minutes)>2)issues.push('ongeldige brandduur');
+ if(!Number.isFinite(rate)||rate<=0||rate>=5||!Number.isFinite(hours)||hours<=0||Math.abs(rate-litres/hours)>0.001)issues.push('ongeldig tankgemiddelde');
+ if(c?.overlapDetected===true||hwCycleUsage(c?.startAt,c?.endAt).overlap)issues.push('overlappende brandregistraties');
+ if(!hwCycleMatchesRegisteredRuns(c))issues.push('branduren komen niet overeen met registraties');
+ if(!hwActiveRefillCycleVerified(c))issues.push('lopende test bij tankwissel nog niet bevestigd');
+ const refills=db.refills.filter(r=>String(r.cycleId||r.id)===String(c?.id));
+ if(refills.length!==1||!Number.isFinite(Number(refills[0]?.litres))||!Number.isFinite(Number(refills[0]?.hours))||Math.abs(Number(refills[0]?.litres)-litres)>=0.01||Math.abs(Number(refills[0]?.hours)*60-minutes)>2)issues.push('tankvulling komt niet overeen');
+ return issues;
 }
-function hwMeasuredCycles(){return (db.zibroCycles||[]).map(hw135EffectiveCycle).filter(c=>!hwTankCycleIsUncertain(c)&&!hwIsInvalidThirdTank(c)&&c.refilledEarly!==true&&(!Number.isFinite(Number(c.minutes))||Math.abs(Number(c.minutes)-Number(c.hours)*60)<=2)&&c.overlapDetected!==true&&hwActiveRefillCycleVerified(c)&&hwCycleMatchesRegisteredRuns(c)&&Math.abs(Number(c.litres)-7)<0.01&&Number(c.hours)>0&&Number.isFinite(Number(c.rate))&&Number(c.rate)>0&&Number(c.rate)<5)}
+function hwMeasuredCycles(){return (db.zibroCycles||[]).filter(c=>hwTankCycleIssues(c).length===0)}
 function hwTankClose(litres,endAt){
+ if(hwLiveMixedSegments('zibro').length)return alert('Stop eerst de Zibro-brandfase van de gemengde test. Daarna kan de tank worden afgesloten.'),false;
  const last=db.zibroTankStart||{};
  const from=last.startAt||((last.date||'')+'T00:00:00');
  const usage=hwCycleUsage(from,endAt);
- if(!Number.isFinite(litres)||litres<=0||litres>40||!usage.minutes){alert('Controleer de bijgevulde liters en de geregistreerde branduren.');return false;}
- if(db.zibroCycles.some(c=>c.startAt===from&&c.endAt===endAt)){alert('Deze tankcyclus bestaat al.');return false;}
+ if(!hwValidStamp(from)||!hwValidStamp(endAt)||!Number.isFinite(litres)||litres<=0||litres>7||!usage.minutes){alert('Controleer de bijgevulde liters en de geregistreerde branduren.');return false;}
+ if(db.zibroCycles.some(c=>Date.parse(c.startAt)<Date.parse(endAt)&&Date.parse(c.endAt)>Date.parse(from))){alert('Deze tankperiode overlapt een eerder afgesloten cyclus. Controleer de tankgrenzen.');return false;}
+ if(usage.overlap){alert('Er zijn overlappende brandregistraties. Controleer deze vóór het afsluiten van de tank.');return false;}
+ if(Date.parse(endAt)>Date.now()){alert('Het tankwisseltijdstip ligt in de toekomst.');return false;}
+ if(litres/(usage.minutes/60)>=5){alert('De geregistreerde brandduur is te kort voor deze tankvulling. Controleer de registratie.');return false;}
  const hours=usage.minutes/60,cycle={id:'cycle-'+Date.now(),startAt:from,endAt,litres,hours,minutes:usage.minutes,rate:litres/hours,source:'volledige tankvulling',runCount:usage.coverage,overlapDetected:usage.overlap,includesActiveAtRefill:(db.zibroTests||[]).some(t=>t.status==='active'&&new Date(t.start).getTime()<new Date(endAt).getTime())};
  const nearlyEmpty=confirm('Was de vorige tank echt (bijna) leeg toen je bijvulde?\n\nOK = ja, de '+hwFmt(litres)+' liter mag als verbruik worden gebruikt.\nAnnuleren = nee / onzeker, de vulling wordt bewaard maar niet gebruikt om liters per uur te leren.');
  cycle.refilledEarly=!nearlyEmpty;
  if(!confirm('Tankvulling bewaren: '+hwFmt(litres)+' liter bijgevuld, '+Math.floor(usage.minutes/60)+' u '+String(usage.minutes%60).padStart(2,'0')+' min geregistreerd. '+(nearlyEmpty?'Verbruikscyclus wordt gebruikt voor prognoses.':'Geen verbruikscyclus: bijgevuld volume is niet gelijk aan verbruikt volume.')+' Doorgaan?'))return false;
- db.zibroCycles.push(cycle);db.refills.push({id:cycle.id,date:hwDateOnly(),litres,hours,cycleId:cycle.id});
- db.zibroTankStart={date:hwDateOnly(),startAt:endAt,level:'volledig gevuld',note:'Nieuwe cyclus na werkelijk bijvullen. Startgrens ligt op het vorige eindtijdstip.'};
+ db.zibroCycles.push(cycle);db.refills.push({id:cycle.id,date:endAt.slice(0,10),litres,hours,cycleId:cycle.id});
+ db.zibroTankStart={date:endAt.slice(0,10),startAt:endAt,level:'volledig gevuld',note:'Nieuwe cyclus na werkelijk bijvullen. Startgrens ligt op het vorige eindtijdstip.'};
  db.tank={status:'full',filledDate:hwDateOnly(),filledAt:hwLocalISO(),lastCycleId:cycle.id};
  return true;
 }
 // Synchroniseer alleen huidige invoervelden; wijzig NOOIT opgeslagen historische observaties.
 function hwApplySharedOutside(value,source='handmatig',observation=null){
  const n=hwNumber(value);if(!Number.isFinite(n)||n < -60||n > 60)return;
+ if(source==='KMI'||source==='Open-Meteo'){const observed=Date.parse(observation?.observedAt||''),now=Date.now();if(!Number.isFinite(observed)||observed>now+5*60000||observed<now-(source==='KMI'?120:60)*60000)return;const previous=Date.parse(db.settings.currentOutsideObservedAt||'');if(Number.isFinite(previous)&&db.settings.currentOutsideSource===source&&observed<previous)return;}
  for(const id of ['outside','hwOutside','bellOutside','hwMixOutside','zLogOutside']){
   const input=document.getElementById(id);if(input&&!(id==='hwOutside'&&typeof hwCurrent==='function'&&hwCurrent()))input.value=n.toLocaleString('nl-BE',{maximumFractionDigits:1});
  }
@@ -1663,22 +1689,30 @@ function hwApplySharedOutside(value,source='handmatig',observation=null){
  db.settings.currentOutside=n;db.settings.currentOutsideDate=hwDateOnly();db.settings.currentOutsideSource=source;
  db.settings.currentOutsideFetchedAt=new Date().toISOString();
  if(source==='KMI'&&observation){db.settings.currentOutsideObservedAt=observation.observedAt;db.settings.currentOutsideStation=observation.station;db.settings.currentOutsideProvider=observation.source;}
- else {delete db.settings.currentOutsideObservedAt;delete db.settings.currentOutsideStation;delete db.settings.currentOutsideProvider;}
- localStorage.setItem(KEY,JSON.stringify(db));
+ else {if(source==='Open-Meteo'&&observation?.observedAt)db.settings.currentOutsideObservedAt=observation.observedAt;else delete db.settings.currentOutsideObservedAt;delete db.settings.currentOutsideStation;delete db.settings.currentOutsideProvider;}
+ hwPersist();
  document.getElementById('outside').dispatchEvent(new Event('input',{bubbles:true}));
 }
 // Manual edit of the Today temperature also updates current entry forms.
 $('outside').addEventListener('change',()=>{const n=hwNumber($('outside').value);if(Number.isFinite(n))hwApplySharedOutside(n,'handmatig');});
 $('hwTopOutside').addEventListener('change',()=>{const n=hwNumber($('hwTopOutside').value);if(Number.isFinite(n)&&n>=-60&&n<=60)hwApplySharedOutside(n,'handmatig');else alert('Vul een geldige buitentemperatuur in.');});
 $('hwTopOutside').value='—';
+function hwCurrentOutsideValue(settings=db.settings,now=Date.now()){
+ const n=hwNumber(settings?.currentOutside);if(!Number.isFinite(n)||n< -60||n>60)return null;
+ const source=settings.currentOutsideSource;
+ if(source==='handmatig')return settings.currentOutsideDate===hwDateOnly()?n:null;
+ if(!['KMI','Open-Meteo'].includes(source))return null;
+ const observed=Date.parse(settings.currentOutsideObservedAt||'');
+ return Number.isFinite(observed)&&observed<=now+5*60000&&now-observed<=(source==='KMI'?120:60)*60000?n:null;
+}
 // Waarnemingsbron gewijzigd: vorige Open-Meteo-modelwaarde nooit als nieuwe KMI-meting presenteren.
-if(db.settings.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside))&&['handmatig','KMI','Open-Meteo'].includes(db.settings.currentOutsideSource)){
+if(hwCurrentOutsideValue()!==null){
  const n=Number(db.settings.currentOutside);for(const id of ['outside','hwOutside','bellOutside','hwMixOutside','zLogOutside','hwTopOutside']){const field=document.getElementById(id);if(field)field.value=n.toLocaleString('nl-BE',{maximumFractionDigits:1});}
  document.getElementById('hwTopWeatherStatus').textContent=db.settings.currentOutsideSource==='KMI'?'✓ KMI-meting · '+(db.settings.currentOutsideStation||'weerstation'):db.settings.currentOutsideSource==='Open-Meteo'?'≈ Open-Meteo · benadering':'✓ Handmatig ingevuld';
 }else{document.getElementById('hwTopWeatherStatus').textContent='↻ Gemeten temperatuur ophalen';}
 const roundPetrol=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 const formatPetrol=n=>Number(n).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fields=['petrolPrice','zRate','gasKwh','gasEff','heatDemand'];const num=id=>Number(String($(id).value).replace(',','.'));const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>Number.isFinite(n)?'€ '+n.toFixed(2).replace('.',','):'—';const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};const stamp=()=>new Date().toISOString().slice(0,10);$('sessionDate').value=stamp();for(const id of fields)if(db.settings[id]!=null)$(id).value=['petrolPrice','zRate'].includes(id)?String(db.settings[id]).replace('.',','):db.settings[id];const settings=()=>({...Object.fromEntries(fields.map(id=>[id,num(id)])),contractGas:num('contractGas'),spot:num('spot')});$('purchasePriceToday').value=Number(db.settings.petrolPrice??1.20).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});$('currentPetrolPrice').value=formatPetrol(roundPetrol(db.settings.currentPetrolPrice??2.00));function updateSavings(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');$('tankSaving').textContent=Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=0?money(7*(b-a)):'—';$('savingPurchase').textContent=Number.isFinite(a)&&a>=0?a.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';$('savingCurrent').textContent=Number.isFinite(b)&&b>=0?formatPetrol(b):'—';$('savingNote').textContent='Prijsverschil op een tank van 7 liter. '+(b<a?'De huidige prijs ligt lager dan je aankoopprijs.':'Actuele prijs zelf ingevuld of overgenomen; de werkelijke pompprijs kan afwijken.')}function updatePetrol(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0)return;db.settings.petrolPrice=a;db.settings.currentPetrolPrice=b;$('petrolPrice').value=String(a);localStorage.setItem(KEY,JSON.stringify(db));updateSavings();markPending()}$('purchasePriceToday').addEventListener('input',updateSavings);$('currentPetrolPrice').addEventListener('input',updateSavings);
+const fields=['petrolPrice','zRate','gasKwh','gasEff','heatDemand'];const num=id=>hwNumber($(id).value);const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>Number.isFinite(n)?'€ '+n.toFixed(2).replace('.',','):'—';const save=()=>{hwPersist();render()};const stamp=()=>new Date().toISOString().slice(0,10);$('sessionDate').value=stamp();for(const id of fields)if(db.settings[id]!=null)$(id).value=['petrolPrice','zRate'].includes(id)?String(db.settings[id]).replace('.',','):db.settings[id];const settings=()=>({...Object.fromEntries(fields.map(id=>[id,num(id)])),contractGas:num('contractGas'),spot:num('spot')});$('purchasePriceToday').value=Number(db.settings.petrolPrice??1.20).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});$('currentPetrolPrice').value=formatPetrol(roundPetrol(db.settings.currentPetrolPrice??2.00));function updateSavings(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');$('tankSaving').textContent=Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=0?money(7*(b-a)):'—';$('savingPurchase').textContent=Number.isFinite(a)&&a>=0?a.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';$('savingCurrent').textContent=Number.isFinite(b)&&b>=0?formatPetrol(b):'—';$('savingNote').textContent='Prijsverschil op een tank van 7 liter. '+(b<a?'De huidige prijs ligt lager dan je aankoopprijs.':'Actuele prijs zelf ingevuld of overgenomen; de werkelijke pompprijs kan afwijken.')}function updatePetrol(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0)return;db.settings.petrolPrice=a;db.settings.currentPetrolPrice=b;$('petrolPrice').value=String(a);hwPersist();updateSavings();markPending()}$('purchasePriceToday').addEventListener('input',updateSavings);$('currentPetrolPrice').addEventListener('input',updateSavings);
 for(const id of ['purchasePriceToday','currentPetrolPrice']){
  $(id).addEventListener('blur',()=>{
   let x=num(id);if(Number.isFinite(x)&&x>=0){$(id).value=formatPetrol(roundPetrol(x));updateSavings()}
@@ -1722,7 +1756,7 @@ function updateGasEstimate(){
  db.settings.spot=spot;
  db.settings.contractGas=total;
  // Oude maandindexgegevens uit v1.9.45 blijven ongemoeid voor compatibiliteit; ze zijn niet meer nodig.
- localStorage.setItem(KEY,JSON.stringify(db));
+ hwPersist();
 }
 function gasPrice(){return num('contractGas')/100}function calculate(){
  const hours=num('duration'),outside=num('outside'),inside=num('inside'),target=num('target');
@@ -1780,11 +1814,10 @@ function gasPrice(){return num('contractGas')/100}function calculate(){
  const alternative=selection===1?'':(selection===0?items[2]:items[0]);
  const altText=alternative?'<div class="hw-alternative"><span>Ook mogelijk met '+alternative.label+' · '+hr(hours)+'</span><b class="'+(alternative.cost<=cheapest+0.005?'hw-is-cheapest':'')+'">'+money(alternative.cost)+'</b></div>':'';
  const extra=items.map((x,i)=>i===selection?'':'<div class="hw-detail-choice"><span>'+x.label+' · '+hr(hours)+'</span><b class="'+(x.cost<=cheapest+0.005?'hw-is-cheapest':'')+'">'+money(x.cost)+'</b></div>').join('');
- $('comparison').innerHTML='<div class="card cost-panel"><div class="hw-selected-card '+kind+'"><div class="hw-selected-label">Geschatte kost voor jouw keuze</div><div class="hw-selected-body"><div class="hw-selected-visual">'+choice.icon+'</div><div class="hw-selected-description"><strong>'+choice.label+'</strong>'+(choice.sub?'<div class="hw-hours-text">'+choice.sub+'</div>':'')+'</div><div class="hw-cost-big '+(isCheapest?'hw-is-cheapest':'')+'">'+money(choice.cost)+'</div></div>'+breakdown+altText+'</div>'+(selection===1?'<details class="hw-compare-accordion"><summary>ⓘ Vergelijk met één toestel</summary>'+extra+'</details>':'')+'<p class="hw-cost-disclaimer">Brandkosten voor dezelfde duur; <b>niet</b> noodzakelijk dezelfde warmte. Zibro '+hwFmt(zRateActual,3)+' l/u '+(db.zibroCycles.length?'(tankmeting)':'(schatting)')+'; Bellfires 0,8/1,2 m³/u bij 1/2 branders (indicatief). Gasprijs indicatief.</p><details><summary>ⓘ Berekening en aannames</summary><p class="tiny">Zibro: '+fmt(hours)+' × '+hwFmt(zRateActual,3)+' l/u × '+money(petrol)+'/l. Bellfires: hoge fase '+fmt(gOnlyHi)+' met '+$('gHighBurners').value+' branders; daarna '+fmt(hours-gOnlyHi)+' met '+$('gLowBurners').value+' branders. Mix gebruikt dezelfde fase-instellingen binnen de gekozen uren. Gas: '+num('gasKwh')+' kWh/m³ × '+hwFmt(num('contractGas'))+' ct/kWh. Gemeten halve-uurtests kunnen afwijken bij langere beurten. De Zibro moduleert. Buitentemperatuur en gewenste temperatuur helpen de warmtebehoefte beoordelen, maar bepalen deze tijdsprijzen niet. De vergelijking is indicatief en garandeert geen gelijk comfort. Volg bij petroleumkachels de veiligheidsvoorschriften uit de handleiding.</p></details></div>';
+ $('comparison').innerHTML='<div class="card cost-panel"><div class="hw-selected-card '+kind+'"><div class="hw-selected-label">Geschatte kost voor jouw keuze</div><div class="hw-selected-body"><div class="hw-selected-visual">'+choice.icon+'</div><div class="hw-selected-description"><strong>'+choice.label+'</strong>'+(choice.sub?'<div class="hw-hours-text">'+choice.sub+'</div>':'')+'</div><div class="hw-cost-big '+(isCheapest?'hw-is-cheapest':'')+'">'+money(choice.cost)+'</div></div>'+breakdown+altText+'</div>'+(selection===1?'<details class="hw-compare-accordion"><summary>ⓘ Vergelijk met één toestel</summary>'+extra+'</details>':'')+'<p class="hw-cost-disclaimer">Brandkosten voor dezelfde duur; <b>niet</b> noodzakelijk dezelfde warmte. Zibro '+hwFmt(zRateActual,3)+' l/u '+(hwMeasuredCycles().length?'(tankmeting)':'(schatting)')+'; Bellfires 0,8/1,2 m³/u bij 1/2 branders (indicatief). Gasprijs indicatief.</p><details><summary>ⓘ Berekening en aannames</summary><p class="tiny">Zibro: '+fmt(hours)+' × '+hwFmt(zRateActual,3)+' l/u × '+money(petrol)+'/l. Bellfires: hoge fase '+fmt(gOnlyHi)+' met '+$('gHighBurners').value+' branders; daarna '+fmt(hours-gOnlyHi)+' met '+$('gLowBurners').value+' branders. Mix gebruikt dezelfde fase-instellingen binnen de gekozen uren. Gas: '+num('gasKwh')+' kWh/m³ × '+hwFmt(num('contractGas'))+' ct/kWh. Gemeten halve-uurtests kunnen afwijken bij langere beurten. De Zibro moduleert. Buitentemperatuur en gewenste temperatuur helpen de warmtebehoefte beoordelen, maar bepalen deze tijdsprijzen niet. De vergelijking is indicatief en garandeert geen gelijk comfort. Volg bij petroleumkachels de veiligheidsvoorschriften uit de handleiding.</p></details></div>';
 
 }
 function hwRenderInsights(){
- hw56RenderWinter();
  const saved=$('bellSaved');let bi=$('hwBellfiresAnalysis');if(saved&&!bi){bi=document.createElement('div');bi.id='hwBellfiresAnalysis';bi.className='hw-analyse';saved.after(bi);}
  if(bi){
   const bs=(db.bellfiresTests||[]);
@@ -1799,28 +1832,39 @@ function hwRenderInsights(){
   }).join(''):'<p>Er zijn nog geen Bellfires-tests.</p>')+'<p class="tiny">Een ontbrekende P1-waarde wordt nooit geschat als een echte gasmeting. De gasprijsberekening blijft ongewijzigd.</p></details>';
  }
 }
-function render(){let opts='<option value="">Kies test of verwarmingsbeurt</option>'+db.tests.slice().reverse().map(t=>'<option value="t:'+t.id+'">🧪 '+t.when.replace('T',' ')+' — '+t.day+(t.gasM3!=null?' ✓':'')+'</option>').join('')+db.sessions.slice().reverse().map(s=>'<option value="s:'+s.id+'">🔥 '+hwDateText(s.date)+' — '+s.zMinutes+' min Zibro / '+s.gMinutes+' min gas</option>').join('');let current=$('gasSession').value;$('gasSession').innerHTML=opts;if([...db.tests.map(t=>'t:'+t.id),...db.sessions.map(t=>'s:'+t.id)].includes(current))$('gasSession').value=current;let tank=db.tank||{};$('tankStatus').textContent=tank.status==='warning'?'⚠️ Zibro vraagt petroleum':tank.status==='full'?'✓ Huidige tank is gevuld':db.zibroTankStart?'✓ Tankcyclus loopt':'Geen actieve tankcyclus';
+// A single cost definition for the historical gas totals and monthly display.
+function hwGasHistoryRows(){
+ const value=v=>v===null||v===undefined||v===''?null:Number(v);
+ return [...(db.bellfiresTests||[]),...(db.mixedTests||[]),...(db.tests||[]),...(db.sessions||[])].flatMap(t=>{
+  const when=t.start||t.when||t.date;if(!when||!hwValidDate(String(when).slice(0,10)))return [];
+  const m3=value(t.gasM3),kwh=t.gasKwh==null?num('gasKwh'):value(t.gasKwh),price=t.gasPrice==null?gasPrice():value(t.gasPrice);
+  const validGas=m3!==null&&Number.isFinite(m3)&&m3>=0,validTariff=kwh!==null&&Number.isFinite(kwh)&&kwh>0&&price!==null&&Number.isFinite(price)&&price>=0;
+  const minutes=t.end&&Date.parse(t.end)>Date.parse(when)?(Date.parse(t.end)-Date.parse(when))/60000:0;
+  return [{day:String(when).slice(0,10),date:when,gas:validGas?m3:null,cost:validGas&&validTariff?m3*kwh*price:null,minutes}];
+ });
+}
+function render(){let opts='<option value="">Kies test of verwarmingsbeurt</option>'+db.tests.slice().reverse().map(t=>'<option value="t:'+escapeHtml(t.id)+'">🧪 '+escapeHtml(String(t.when??'').replace('T',' '))+' — '+escapeHtml(t.day??'')+(t.gasM3!=null?' ✓':'')+'</option>').join('')+db.sessions.slice().reverse().map(s=>'<option value="s:'+escapeHtml(s.id)+'">🔥 '+escapeHtml(hwDateText(s.date))+' — '+escapeHtml(s.zMinutes)+' min Zibro / '+escapeHtml(s.gMinutes)+' min gas</option>').join('');let current=$('gasSession').value;$('gasSession').innerHTML=opts;if([...db.tests.map(t=>'t:'+t.id),...db.sessions.map(t=>'s:'+t.id)].includes(current))$('gasSession').value=current;let tank=db.tank||{};$('tankStatus').textContent=tank.status==='warning'?'⚠️ Zibro vraagt petroleum':tank.status==='full'?'✓ Huidige tank is gevuld':db.zibroTankStart?'✓ Tankcyclus loopt':'Geen actieve tankcyclus';
 $('tankWarningInfo').textContent=tank.status==='full'?'Laatste volledige vulling: '+hwDateText(tank.filledDate||db.zibroTankStart?.date||'onbekend')+'.':db.zibroTankStart?'Lopende cyclus vanaf '+hwDateText(db.zibroTankStart.date||'')+'.':'Nog geen tankstart bekend.';
 const activeFrom=db.zibroTankStart?.startAt||(db.zibroTankStart?.date?db.zibroTankStart.date+'T00:00:00':null);
 const activeUsage=activeFrom?hwCycleUsage(activeFrom,hwLocalISO()):{minutes:0};
-const inconsistentCycles=hwMeasuredCycles().filter(c=>Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes||Math.round(c.hours*60)))>2);
+const inconsistentCycles=(db.zibroCycles||[]).filter(c=>hwTankCycleIssues(c).length>0);
 
 $('tankCurrent').textContent=activeFrom?'Deze tank: '+Math.floor(activeUsage.minutes/60)+' u '+String(activeUsage.minutes%60).padStart(2,'0')+' min geregistreerd · gemiddeld '+hwFmt(rate(),3)+' liter/uur op basis van geldige tankcycli.':'Maak eerst een tankstart aan.';
 const tankEndField=$('tankEndAt'),tankEndLabel=tankEndField?.previousElementSibling;const hasCurrentTank=!!db.zibroTankStart;if(tankEndField)tankEndField.style.display=hasCurrentTank?'':'none';if(tankEndLabel)tankEndLabel.style.display=hasCurrentTank?'':'none';const tankFineprint=$('tankRefillDetails')?.querySelector('.hw-tank-fineprint');if(tankFineprint)tankFineprint.textContent=hasCurrentTank?'De datum en tijd zijn aanpasbaar. Alleen bewaarde branduren tellen mee. Bevestigen sluit de vorige cyclus af en start de volgende.':'Vul de tank werkelijk volledig bij. De registratie begint dan een nieuwe tankcyclus vanaf dat moment; er wordt geen vorige cyclus berekend.';
- $('tankHistory').innerHTML=(db.zibroCycles||[]).length?(db.zibroCycles||[]).slice().reverse().map(raw=>{const c=hw135EffectiveCycle(raw);return '<div class="hw-tank-history-item"><strong>'+hwDateText(c.startAt)+' → '+hwDateText(c.endAt)+'</strong><br>'+hwFmt(c.litres,2)+' liter · '+Math.floor(Math.round(Number(c.hours)*60)/60)+' u '+String(Math.round(Number(c.hours)*60)%60).padStart(2,'0')+' min · '+hwFmt(c.rate,3)+' l/u'+(Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))>2?' · ⚠️ afwijking '+Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))+' min t.o.v. huidige brandregistraties':'')+(c.hw135UsingCorrectedMinutes?' · branduren herleid uit geregistreerde beurten':'')+'</div>'}).join(''):'<p class="tiny">Nog geen afgesloten tankcyclus.</p>';let allH=db.sessions.reduce((a,s)=>a+s.zMinutes/60,0),used=db.refills.reduce((a,r)=>a+r.litres,0),tracked=db.refills.reduce((a,r)=>a+r.hours,0);$('tankInfo').textContent=(hwMeasuredCycles().length?'Afgeleid tankgemiddelde (aangenomen volledig verbruik): '+hwFmt(rate(),3)+' liter/uur ('+hwMeasuredCycles().length+' volledige cyclus/cycli).':'Nog geen volledige tankcyclus. De berekening gebruikt voorlopig een schatting.');$('tankInfo').textContent+=' Alleen gecontroleerde volledige tankcycli tellen mee. De oorspronkelijke gegevens worden nooit automatisch overschreven.';if(inconsistentCycles.length)$('tankInfo').textContent+=' ⚠️ '+inconsistentCycles.length+' historische tankcyclus/cycli wijken af van de geregistreerde brandbeurten. Maak een back-up en controleer deze gegevens; HeatWise past ze niet stilzwijgend aan.';
+ $('tankHistory').innerHTML=(db.zibroCycles||[]).length?(db.zibroCycles||[]).slice().reverse().map(c=>{const issues=hwTankCycleIssues(c);return '<div class="hw-tank-history-item"><strong>'+hwDateText(c.startAt)+' → '+hwDateText(c.endAt)+'</strong><br>'+hwFmt(c.litres,2)+' liter · '+Math.floor(Math.round(Number(c.hours)*60)/60)+' u '+String(Math.round(Number(c.hours)*60)%60).padStart(2,'0')+' min · '+hwFmt(c.rate,3)+' l/u'+(Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))>2?' · ⚠️ afwijking '+Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))+' min t.o.v. huidige brandregistraties':'')+(issues.length?' · Niet gebruikt voor prognoses: '+escapeHtml(issues.join('; ')):'')+'</div>'}).join(''):'<p class="tiny">Nog geen afgesloten tankcyclus.</p>';let allH=db.sessions.reduce((a,s)=>a+s.zMinutes/60,0),used=db.refills.reduce((a,r)=>a+r.litres,0),tracked=db.refills.reduce((a,r)=>a+r.hours,0);$('tankInfo').textContent=(hwMeasuredCycles().length?'Afgeleid tankgemiddelde (aangenomen volledig verbruik): '+hwFmt(rate(),3)+' liter/uur ('+hwMeasuredCycles().length+' volledige cyclus/cycli).':'Nog geen volledige tankcyclus. De berekening gebruikt voorlopig een schatting.');$('tankInfo').textContent+=' Alleen gecontroleerde volledige tankcycli tellen mee. De oorspronkelijke gegevens worden nooit automatisch overschreven.';if(inconsistentCycles.length)$('tankInfo').textContent+=' ⚠️ '+inconsistentCycles.length+' historische tankcyclus/cycli voldoen niet aan de algemene controles en worden uitgesloten van prognoses. Maak een back-up en controleer deze gegevens; HeatWise past ze niet stilzwijgend aan.';
 let z=0,g=0;
 // Eén bron per brandregistratie: geregistreerde Zibro-runs incl. afzonderlijke en gemengde testen.
 const runs=db.zibroRuns.filter(r=>Number.isFinite(Number(r.minutes))&&Number(r.minutes)>0);
 const zHours=hwAllRegisteredRunMinutes()/60;
 const zRate=rate(),zPrice=num('petrolPrice');z=hw135AllHistoricalCosts(zPrice).reduce((sum,p)=>sum+p.estimatedCost,0);
 // Oude gecombineerde sessies alleen meetellen als zij niet al als losse Zibro-run bestaan.
-for(const s of db.sessions){const sessionStart=new Date(String(s.date||'')+'T00:00:00');const matchingRun=runs.some(r=>r.date===s.date);if(!matchingRun&&Number(s.zMinutes)>0)z+=Number(s.zMinutes)/60*zRate*zPrice;
-if(s.gasM3!=null)g+=s.gasM3*(s.gasKwh||num('gasKwh'))*(s.gasPrice??gasPrice())}for(const t of db.tests){if(t.gasM3!=null)g+=t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice())} for(const t of db.bellfiresTests||[]){if(t.gasM3!=null)g+=t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice())} for(const t of db.mixedTests||[]){if(t.gasM3!=null)g+=t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice())} const gasCount=db.sessions.filter(t=>t.gasM3!=null).length+db.tests.filter(t=>t.gasM3!=null).length+(db.bellfiresTests||[]).filter(t=>t.gasM3!=null).length+(db.mixedTests||[]).filter(t=>t.gasM3!=null).length;
+for(const s of db.sessions){if(!runs.some(r=>r.date===s.date)&&Number(s.zMinutes)>0)z+=Number(s.zMinutes)/60*zRate*zPrice;}
+const gasRows=hwGasHistoryRows();g=gasRows.reduce((n,r)=>n+(r.cost??0),0);const gasCount=gasRows.filter(r=>r.gas!==null).length;
 const fullMinutes=hwAllRegisteredRunMinutes();
 const sessionExtraMinutes=db.sessions.filter(s=>!runs.some(r=>r.date===s.date)).reduce((acc,s)=>acc+Number(s.zMinutes||0),0);
 const totalMinutes=fullMinutes+sessionExtraMinutes;
 const registeredZ=runs.length+db.sessions.filter(s=>!runs.some(r=>r.date===s.date)&&Number(s.zMinutes)>0).length;
-$('totals').innerHTML='<div class="grid"><div class="result"><small>Zibro · geschat</small><div class="price">'+money(z)+'</div><p class="hw-cost-detail">'+Math.floor(totalMinutes/60)+'u'+String(totalMinutes%60).padStart(2,'0')+' branduren<br>'+registeredZ+' brandbeurt'+(registeredZ===1?'':'en')+'</p></div><div class="result"><small>Bellfires · gemeten</small><div class="price">'+money(g)+'</div><p class="hw-cost-detail">'+gasCount+' gasmeting'+(gasCount===1?'':'en')+'<br>P1 / zichtbare testresultaten</p></div></div><div class="hw-cost-total"><span>Totaal geschat (geen factuur)</span><strong>'+money(z+g)+'</strong></div><details class="hw-overview-explain"><summary>Berekening en toelichting</summary><p>Dit zijn indicatieve kosten over meerdere verwarmingsbeurten, niet alleen vandaag. Petroleumkosten gebruiken geregistreerde SET, ROOM en buiten per brandbeurt en afgesloten betrouwbare tankcycli; dit is geen werkelijk gemeten verbruik per brandbeurt en geen kassabon. Een latere prijswijziging kan dus ook de getoonde historische raming veranderen. Gas telt alleen mee als er P1-gegevens zijn. Alleen P1-metingen uit de zichtbare Bellfires- en gemengde tests tellen mee.</p></details>';$('testHistory').innerHTML=db.tests.length?db.tests.slice().reverse().map(t=>{let gas=t.gasM3!=null;let oldMatch=String(t.prediction||'').match(/Mijn plan:[^€]{0,70}€\s*([0-9]+[,.][0-9]{2})/);let predictionCost=t.predictionCost!=null?money(t.predictionCost):oldMatch?'€ '+oldMatch[1]:'Zie details';let dateLabel=hwDateText(t.when);return '<div class="test-entry"><div class="row"><strong>🧪 '+dateLabel+'</strong><span class="tag">'+(gas?'✓ Gemeten':'Start bewaard')+'</span></div><small>'+escapeHtml(t.day||'')+' · Buiten '+t.outside+'°C · Binnen '+t.inside+'°C → doel '+t.target+'°C · '+t.duration+' u</small><div class="row"><small>Voorspelling: <b>'+predictionCost+'</b></small><small>Gas: <b>'+(gas?t.gasM3.toFixed(2).replace('.',',')+' m³':'Nog te meten')+'</b></small></div>'+(gas?'<small>Gemeten gaskosten: <b>'+money(t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice()))+'</b> · '+(t.gasMode==='day'?'Dagtotaal gas':'meterstanden')+'</small>':'')+'<details><summary>Werkelijke testduur corrigeren</summary><p class="tiny">De oorspronkelijke voorspelling blijft bewaard. Corrigeer alleen de echte duur van de test.</p><label>Werkelijke duur (minuten)</label><input type="number" min="1" max="1440" step="1" id="actualDuration-'+t.id+'" value="'+(t.actualMinutes??'')+'" placeholder="bv. 30"><button type="button" class="btn" data-fix-test="'+t.id+'">Bewaar werkelijke duur</button></details>'+ (t.actualMinutes!=null?'<small>Werkelijke testduur: <b>'+t.actualMinutes+' minuten</b> (voorspelde duur: '+t.duration+' uur)</small>':'<small>Werkelijke duur nog niet afzonderlijk bevestigd; '+t.duration+' uur is de oorspronkelijke voorspelling.</small>') +'<details><summary>Voorspelling en details</summary><div class="test-prediction">'+escapeHtml(t.prediction||'')+'</div></details></div>'}).join(''):'<p class="muted">Nog geen teststarts bewaard.</p>' ;$('history').innerHTML=db.sessions.length?db.sessions.slice().reverse().map(s=>'<div class="history"><strong>'+s.date+'</strong> — '+s.startTemp+' → '+s.endTemp+'°C<br><small>Zibro '+s.zMinutes+' min op '+s.zThermostat+'°C • Bellfires '+s.gMinutes+' min ('+s.burners+' brander(s))'+(s.gasM3!=null?' • P1 '+hwFmt(s.gasM3,3)+' m³':' • P1 nog niet ingevoerd')+'</small></div>').join(''):'<p class="muted">Nog geen verwarmingsbeurten.</p>';if($('hwCombinedHistory'))$('hwCombinedHistory').classList.toggle('hidden',!db.sessions.length);hwRenderInsights()}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render()});const calculateInputs=['outside','inside','target','duration','spot','zSplit','zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours'];
+$('totals').innerHTML='<div class="grid"><div class="result"><small>Zibro · geschat</small><div class="price">'+money(z)+'</div><p class="hw-cost-detail">'+Math.floor(totalMinutes/60)+'u'+String(totalMinutes%60).padStart(2,'0')+' branduren<br>'+registeredZ+' brandbeurt'+(registeredZ===1?'':'en')+'</p></div><div class="result"><small>Bellfires · gemeten</small><div class="price">'+money(g)+'</div><p class="hw-cost-detail">'+gasCount+' gasmeting'+(gasCount===1?'':'en')+'<br>P1 / zichtbare testresultaten</p></div></div><div class="hw-cost-total"><span>Totaal geschat (geen factuur)</span><strong>'+money(z+g)+'</strong></div><details class="hw-overview-explain"><summary>Berekening en toelichting</summary><p>Dit zijn indicatieve kosten over meerdere verwarmingsbeurten, niet alleen vandaag. Petroleumkosten gebruiken geregistreerde SET, ROOM en buiten per brandbeurt en afgesloten betrouwbare tankcycli; dit is geen werkelijk gemeten verbruik per brandbeurt en geen kassabon. Een latere prijswijziging kan dus ook de getoonde historische raming veranderen. Gas telt alleen mee als er P1-gegevens zijn. Alleen P1-metingen uit de zichtbare Bellfires- en gemengde tests tellen mee.</p></details>';$('testHistory').innerHTML=db.tests.length?db.tests.slice().reverse().map(t=>{let gas=t.gasM3!=null;let oldMatch=String(t.prediction||'').match(/Mijn plan:[^€]{0,70}€\s*([0-9]+[,.][0-9]{2})/);let predictionCost=t.predictionCost!=null?money(t.predictionCost):oldMatch?'€ '+oldMatch[1]:'Zie details';let dateLabel=hwDateText(t.when);return '<div class="test-entry"><div class="row"><strong>🧪 '+escapeHtml(dateLabel)+'</strong><span class="tag">'+(gas?'✓ Gemeten':'Start bewaard')+'</span></div><small>'+escapeHtml(t.day||'')+' · Buiten '+escapeHtml(t.outside)+'°C · Binnen '+escapeHtml(t.inside)+'°C → doel '+escapeHtml(t.target)+'°C · '+escapeHtml(t.duration)+' u</small><div class="row"><small>Voorspelling: <b>'+predictionCost+'</b></small><small>Gas: <b>'+(gas?t.gasM3.toFixed(2).replace('.',',')+' m³':'Nog te meten')+'</b></small></div>'+(gas?'<small>Gemeten gaskosten: <b>'+money(t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice()))+'</b> · '+(t.gasMode==='day'?'Dagtotaal gas':'meterstanden')+'</small>':'')+'<details><summary>Werkelijke testduur corrigeren</summary><p class="tiny">De oorspronkelijke voorspelling blijft bewaard. Corrigeer alleen de echte duur van de test.</p><label>Werkelijke duur (minuten)</label><input type="number" min="1" max="1440" step="1" id="actualDuration-'+escapeHtml(t.id)+'" value="'+escapeHtml((t.actualMinutes??''))+'" placeholder="bv. 30"><button type="button" class="btn" data-fix-test="'+escapeHtml(t.id)+'">Bewaar werkelijke duur</button></details>'+ (t.actualMinutes!=null?'<small>Werkelijke testduur: <b>'+escapeHtml(t.actualMinutes)+' minuten</b> (voorspelde duur: '+escapeHtml(t.duration)+' uur)</small>':'<small>Werkelijke duur nog niet afzonderlijk bevestigd; '+escapeHtml(t.duration)+' uur is de oorspronkelijke voorspelling.</small>') +'<details><summary>Voorspelling en details</summary><div class="test-prediction">'+escapeHtml(t.prediction||'')+'</div></details></div>'}).join(''):'<p class="muted">Nog geen teststarts bewaard.</p>' ;$('history').innerHTML=db.sessions.length?db.sessions.slice().reverse().map(s=>'<div class="history"><strong>'+escapeHtml(s.date)+'</strong> — '+escapeHtml(s.startTemp)+' → '+escapeHtml(s.endTemp)+'°C<br><small>Zibro '+escapeHtml(s.zMinutes)+' min op '+escapeHtml(s.zThermostat)+'°C • Bellfires '+escapeHtml(s.gMinutes)+' min ('+escapeHtml(s.burners)+' brander(s))'+(s.gasM3!=null?' • P1 '+hwFmt(s.gasM3,3)+' m³':' • P1 nog niet ingevoerd')+'</small></div>').join(''):'<p class="muted">Nog geen verwarmingsbeurten.</p>';if($('hwCombinedHistory'))$('hwCombinedHistory').classList.toggle('hidden',!db.sessions.length);hwRenderInsights()}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render()});const calculateInputs=['outside','inside','target','duration','spot','zSplit','zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours'];
 function markPending(){
  clearTimeout(window.hwAutoCalcTimer);
  window.hwAutoCalcTimer=setTimeout(()=>{calculate();$('comparison').classList.add('fresh');$('calcPending').classList.add('hidden');$('recalculate').classList.remove('pending');},100);
@@ -1829,7 +1873,7 @@ function refreshSplitPreview(){const hours=Math.max(0,Number($('duration').value
 calculateInputs.forEach(id=>$(id).addEventListener('input',()=>{refreshSplitPreview();boundPhaseHours();markPending()}));
 $('testHistory').addEventListener('click',e=>{const b=e.target.closest('[data-fix-test]');if(!b)return;const t=db.tests.find(x=>String(x.id)===b.dataset.fixTest);if(!t)return;const field=$('actualDuration-'+t.id),minutes=Number(field.value);if(!field.value||!Number.isInteger(minutes)||minutes<1||minutes>1440)return alert('Vul de werkelijke duur in minuten in.');if(!confirm('Werkelijke duur op '+minutes+' minuten zetten? De oorspronkelijke voorspelling blijft ongewijzigd.'))return;t.actualMinutes=minutes;save();});
 $('recalculate').addEventListener('click',()=>{calculate();$('comparison').classList.add('fresh');$('calcPending').classList.add('hidden');$('recalculate').textContent='↻ Bereken';$('recalculate').classList.remove('pending')});$('saveTest').onclick=()=>{calculate();$('calcPending').classList.add('hidden');const p=$('testP1').value.trim();if(p&&(!Number.isFinite(Number(p))||Number(p)<0))return alert('Controleer de P1-startstand.');let t={id:Date.now(),when:$('testTime').value||new Date().toLocaleString('sv-SE').replace(' ','T').slice(0,16),day:$('daytype').selectedOptions[0].textContent,outside:num('outside'),inside:num('inside'),target:num('target'),duration:num('duration'),spot:num('spot'),gasPrice:gasPrice(),petrolPrice:num('petrolPrice'),p1:p?Number(p):null,zHours:num('zSplit'),zHighTemp:num('zHighTemp'),zLowTemp:num('zLowTemp'),zHighHours:num('zHighHours'),gHighBurners:$('gHighBurners').value,gLowBurners:$('gLowBurners').value,gHighHours:num('gHighHours'),predictionCost:window.lastPlanCost??null,prediction:$('comparison').innerText};db.tests=db.tests||[];db.tests.push(t);save();$('testInfo').textContent='Teststart bewaard: '+t.when;alert('Teststart en voorspelling bewaard.');};$('saveSettings').onclick=()=>{db.settings={...db.settings,...settings()};$('purchasePriceToday').value=$('petrolPrice').value;updateSavings();save();markPending();alert('Instellingen bewaard')};$('saveSession').onclick=()=>{if(num('zMinutes')<0||num('gMinutes')<0)return alert('Vul geldige tijden in');db.sessions.push({id:Date.now(),date:$('sessionDate').value||stamp(),startTemp:num('startTemp'),endTemp:num('endTemp'),zMinutes:num('zMinutes'),zThermostat:num('zThermostat'),gMinutes:num('gMinutes'),burners:$('burners').value});save();alert('Verwarmingsbeurt bewaard')};$('gasMode').addEventListener('change',()=>{$('gasInfo').textContent=$('gasMode').value==='day'?'Vul twee dagtotalen van dezelfde dag in, bijvoorbeeld 0,0 en 0,4 m³. De app berekent het verschil.':'Vul de twee cumulatieve standen van de gasmeter in.'});$('saveGas').onclick=()=>{let choice=$('gasSession').value,record=choice.startsWith('t:')?db.tests.find(t=>'t:'+t.id===choice):db.sessions.find(t=>'s:'+t.id===choice);if(!record)return alert('Kies eerst een test of verwarmingsbeurt');let start=num('gasBegin'),end=num('gasEnd');if(!$('gasBegin').value||!$('gasEnd').value||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<start)return alert('Controleer de meterstanden');if(record.gasM3!=null&&!confirm('Voor deze test bestaat al een gasmeting. Overschrijven?'))return;record.gasM3=end-start;record.gasBegin=start;record.gasEnd=end;record.gasMode=$('gasMode').value;record.gasPrice=gasPrice();record.gasKwh=num('gasKwh');save();alert('Gasmeting bewaard bij de gekozen test!')};$('tankWarning').onclick=()=>{const time=hwLocalISO();db.tank={...(db.tank||{}),status:'warning',warningDate:time.slice(0,10),warningAt:time};$('tankEndAt').value=time.slice(0,16);save();};
-$('tankRefillDetails').addEventListener('toggle',()=>{if($('tankRefillDetails').open&&!$('tankEndAt').value)$('tankEndAt').value=hwLocalISO().slice(0,16)});$('saveRefill').onclick=()=>{const litres=hwNumber($('refillLitres').value);if(!Number.isFinite(litres)||litres<=0)return alert('Vul de werkelijk bijgevulde liters in (bv. 7,00).');if(!db.zibroTankStart){if(!confirm('Nieuwe werkelijk volle tank registreren als STARTPUNT van een nieuwe tankcyclus?'))return;db.zibroTankStart={date:hwDateOnly(),startAt:hwLocalISO(),level:'volledig gevuld',note:'Startvulling; nog geen verbruik.'};db.tank={status:'full',filledDate:hwDateOnly(),filledAt:hwLocalISO()};save();zRender();$('tankRefillDetails').open=false;alert('Nieuwe volle tank geregistreerd. De nieuwe tankcyclus is gestart.');return;}const endAt=$('tankEndAt').value?$('tankEndAt').value+':00':null;
+$('tankRefillDetails').addEventListener('toggle',()=>{if($('tankRefillDetails').open&&!$('tankEndAt').value)$('tankEndAt').value=hwLocalISO().slice(0,16)});$('saveRefill').onclick=()=>{const litres=hwNumber($('refillLitres').value);if(!Number.isFinite(litres)||litres<=0||litres>7)return alert('Vul de werkelijk bijgevulde liters in (maximaal 7,00).');if(!db.zibroTankStart){if(!confirm('Nieuwe werkelijk volle tank registreren als STARTPUNT van een nieuwe tankcyclus?'))return;db.zibroTankStart={date:hwDateOnly(),startAt:hwLocalISO(),level:'volledig gevuld',note:'Startvulling; nog geen verbruik.'};db.tank={status:'full',filledDate:hwDateOnly(),filledAt:hwLocalISO()};save();zRender();$('tankRefillDetails').open=false;alert('Nieuwe volle tank geregistreerd. De nieuwe tankcyclus is gestart.');return;}const endAt=$('tankEndAt').value?$('tankEndAt').value+':00':null;
  if(!endAt)return alert('Geef aan wanneer de Zibro leeg was.');
  if(new Date(endAt)>new Date())return alert('De eindtijd mag niet in de toekomst liggen.');
  if(new Date(endAt)<=new Date(db.zibroTankStart.startAt||(db.zibroTankStart.date+'T00:00:00')))return alert('De eindtijd moet na de vorige vulling liggen.');
@@ -1845,7 +1889,7 @@ $('tankRefillDetails').addEventListener('toggle',()=>{if($('tankRefillDetails').
 $('export').onclick=()=>{
  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='heatwise-backup-'+stamp()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
- $('backupMessage').textContent='Back-up aangevraagd. Het bestand heet '+a.download+'.';
+ let check='';try{hw136ValidateBackup(db);}catch(e){check=' Waarschuwing: '+e.message+'; deze herstelkopie bevat nog fouten.';} $('backupMessage').textContent='Back-up aangevraagd. Het bestand heet '+a.download+'.'+check;
 };
 // v1.9.137: importeer een JSON-back-up of een ZIP met JSON rechtstreeks, zonder bestandsbeheer.
 // Gebruik de ZIP-central-directory in plaats van lokale bestandsheaders: dit werkt ook met data descriptors.
@@ -1868,7 +1912,7 @@ async function hw136BackupFromFile(file){
   const nameLength=u16(cursor+28),extraLength=u16(cursor+30),commentLength=u16(cursor+32),offset=u32(cursor+42);
   if(cursor+46+nameLength+extraLength+commentLength>bytes.length)throw Error('Ongeldige ZIP-inhoud.');
   const name=new TextDecoder().decode(bytes.subarray(cursor+46,cursor+46+nameLength));
-  if(/(?:^|\/)\.?[^/]+\.json$/i.test(name)&&!name.startsWith('__MACOSX/')&&!entry){entry={name,flags,method,compressed,rawSize,offset};}
+  if(/(?:^|\/)\.?[^/]+\.json$/i.test(name)&&!name.startsWith('__MACOSX/')){if(entry)throw Error('ZIP bevat meerdere JSON-bestanden; kies de bedoelde JSON-back-up.');entry={name,flags,method,compressed,rawSize,offset};}
   cursor+=46+nameLength+extraLength+commentLength;
  }
  if(!entry)throw Error('Het ZIP-bestand bevat geen JSON-back-up.');
@@ -1885,15 +1929,59 @@ async function hw136BackupFromFile(file){
   if(typeof DecompressionStream!=='function')throw Error('Deze browser kan ZIP niet rechtstreeks openen. Gebruik een JSON-back-up.');
   try{
    const stream=new Blob([compressedData]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-   jsonBytes=new Uint8Array(await new Response(stream).arrayBuffer());
+   const reader=stream.getReader(),chunks=[];let total=0;
+   try{while(true){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>20*1024*1024||total>entry.rawSize){await reader.cancel();throw Error('Uitgepakte back-up overschrijdt de limiet.');}chunks.push(value);}}
+   finally{reader.releaseLock();}
+   jsonBytes=new Uint8Array(total);let at=0;for(const chunk of chunks){jsonBytes.set(chunk,at);at+=chunk.byteLength;}
   }catch(_){throw Error('Het ZIP-bestand kan niet worden uitgepakt. Kies een JSON-back-up.');}
  }else throw Error('Dit ZIP-compressietype wordt niet ondersteund.');
  if(jsonBytes.length>20*1024*1024||jsonBytes.length!==entry.rawSize)throw Error('De ZIP-back-up is onvolledig of ongeldig.');
  return JSON.parse(new TextDecoder().decode(jsonBytes));
 }
+// Validate the full candidate before replacing existing storage. No automatic repair on import.
 function hw136ValidateBackup(data){
- if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.sessions)||!Array.isArray(data.refills)||!data.settings||typeof data.settings!=='object'||!Array.isArray(data.zibroTests)||!Array.isArray(data.zibroRuns)||!Array.isArray(data.zibroCycles))throw Error('Geen volledige HeatWise-back-up gevonden.');
- for(const field of ['zibroTests','zibroRuns','zibroCycles','zibroLogs','refills'])if(data[field]!==undefined&&(!Array.isArray(data[field])||data[field].length>50000))throw Error('De back-up bevat ongeldige '+field+'.');
+ const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const fail=m=>{throw Error('Back-upcontrole: '+m);};
+ if(!obj(data)||!obj(data.settings))fail('geen volledige HeatWise-back-up');
+ const pending=[[data,0]];let visited=0;while(pending.length){const [v,depth]=pending.pop();if(++visited>500000||depth>40)fail('back-upstructuur te groot of te diep');if(v&&typeof v==='object')for(const [k,item] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))fail('onveilige sleutel in back-up');if(item&&typeof item==='object')pending.push([item,depth+1]);}}
+ const required=['sessions','refills','zibroTests','zibroRuns','zibroCycles'];
+ const optional=['zibroLogs','bellfiresTests','mixedTests','tests','hwVentilation','hw57OfflineTemps'];
+ for(const field of [...required,...optional]){
+  const list=data[field];if(list===undefined&&!required.includes(field))continue;
+  if(!Array.isArray(list)||list.length>50000||list.some(r=>!obj(r)))fail('ongeldige '+field);
+  const ids=new Set();for(const r of list){if(r.id==null){if(['sessions','tests','hw57OfflineTemps'].includes(field))continue;fail('ontbrekende ID in '+field);}
+   if(!['number','string'].includes(typeof r.id)||!/^[-A-Za-z0-9_.:]{1,160}$/.test(String(r.id))||ids.has(String(r.id)))fail('dubbele of ongeldige ID in '+field);ids.add(String(r.id));}
+ }
+ const temperatureRanges={living:[0,45],kitchen:[-20,60],outside:[-60,60],set:[10,35],room:[-20,60],previousSet:[10,35],startLiving:[0,45],endLiving:[0,45]};
+ const checkTemperatures=(m,where)=>{for(const [k,[min,max]] of Object.entries(temperatureRanges))if(m[k]!=null&&(typeof m[k]!=='number'||!Number.isFinite(m[k])||m[k]<min||m[k]>max))fail('ongeldige temperatuur '+k+' in '+where);};
+ for(const m of data.zibroLogs||[]){checkTemperatures(m,'Zibro-registraties');if(m.when!=null&&!hwValidStamp(m.when))fail('ongeldige datum in Zibro-registraties');}
+ for(const v of data.hwVentilation||[]){checkTemperatures(v,'verluchting');if(!hwValidStamp(v.start)||!hwValidStamp(v.end)||Date.parse(v.end)<Date.parse(v.start)||typeof v.durationMinutes!=='number'||!Number.isFinite(v.durationMinutes)||v.durationMinutes<0||Math.abs(v.durationMinutes-(Date.parse(v.end)-Date.parse(v.start))/60000)>1)fail('ongeldige verluchtingsperiode');}
+ if(data.hwActiveVentilation!=null){const v=data.hwActiveVentilation;if(!obj(v)||!hwValidStamp(v.start)||!data.zibroTests.some(t=>t.status==='active'&&t.id===v.testId&&Date.parse(t.start)<=Date.parse(v.start)))fail('lopende verluchting zonder actieve test');checkTemperatures(v,'lopende verluchting');}
+ const runs=data.zibroRuns.map(r=>({r,p:hwRunInterval(r)}));
+ if(runs.some(x=>!x.p))fail('ongeldige brandregistratie (datum, tijd of minuten)');
+ runs.sort((a,b)=>a.p[0]-b.p[0]);let lastEnd=-Infinity;
+ for(const {p} of runs){if(p[0]<lastEnd)fail('overlappende brandregistraties');lastEnd=p[1];}
+ for(const field of ['zibroTests','bellfiresTests','mixedTests']){
+  const list=data[field]||[];if(list.filter(t=>t.status==='active').length>1)fail('meerdere actieve tests in '+field);
+  for(const t of list){
+   if(!hwValidStamp(t.start)||!(['active','finished',...(field==='bellfiresTests'?['waiting']:[])]).includes(t.status)||!Array.isArray(t.measurements)||t.measurements.some(m=>!obj(m)))fail('ongeldige test in '+field);
+   if(t.status!=='active'&&(!hwValidStamp(t.end)||Date.parse(t.end)<Date.parse(t.start)))fail('ongeldige eindtijd in '+field);
+   if(field==='mixedTests'){if(!Array.isArray(t.segments)||t.segments.some(s=>!obj(s)||!['zibro','bellfires'].includes(s.device)||!hwValidStamp(s.start)||(s.end!=null&&(!hwValidStamp(s.end)||Date.parse(s.end)<Date.parse(s.start)))||(t.status==='finished'&&!s.end)))fail('ongeldige gemengde brandfase');}
+   const ids=new Set();for(const m of t.measurements){if(m.id==null||ids.has(String(m.id))||!hwValidStamp(m.when))fail('ongeldige of dubbele meting in '+field);ids.add(String(m.id));checkTemperatures(m,field);if(Date.parse(m.when)<Date.parse(t.start)||(t.end&&Date.parse(m.when)>Date.parse(t.end)))fail('meting buiten testperiode in '+field);if(m.burners!=null&&![1,2].includes(m.burners))fail('ongeldig aantal branders in '+field);}
+   for(const k of ['gasM3','gasKwh','gasPrice'])if(t[k]!=null&&(typeof t[k]!=='number'||!Number.isFinite(t[k])||t[k]<0))fail('ongeldige gaswaarde in '+field);
+  }
+ }
+ const tests=new Map(data.zibroTests.map(t=>[String(t.id),t]));
+ for(const {r} of runs){if(r.source==='zibroTest'){const t=tests.get(String(r.id));if(!t||t.status!=='finished'||r.date!==t.start.slice(0,10)||r.start!==t.start.slice(11,16)||r.end!==t.end.slice(11,16)||Math.abs(r.minutes-Number(t.minutes))>1)fail('brandregistratie past niet bij Zibro-test');}}
+ for(const t of data.zibroTests)if(t.inTankCycle===true&&!runs.some(x=>x.r.source==='zibroTest'&&String(x.r.id)===String(t.id)))fail('brandregistratie ontbreekt bij Zibro-test');
+ for(const c of data.zibroCycles){if(!hwValidStamp(c.startAt)||!hwValidStamp(c.endAt)||Date.parse(c.endAt)<=Date.parse(c.startAt)||!Number.isFinite(c.litres)||c.litres<=0||c.litres>7||!Number.isFinite(c.minutes)||c.minutes<=0||!Number.isFinite(c.hours)||c.hours<=0||Math.abs(c.hours*60-c.minutes)>2||!Number.isFinite(c.rate)||Math.abs(c.rate-c.litres/c.hours)>0.001)fail('ongeldige tankcyclus');}
+ for(const r of data.refills){if(!hwValidDate(r.date)||!Number.isFinite(r.litres)||r.litres<=0||(!r.consumptionUnknown&&(!Number.isFinite(r.hours)||r.hours<=0))||(r.consumptionUnknown&&(r.hours!==null||r.cycleId)))fail('ongeldige tankvulling');if(r.cycleId&&!data.zibroCycles.some(c=>String(c.id)===String(r.cycleId)))fail('tankvulling zonder gekoppelde cyclus');}
+ if(data.zibroTankStart!=null&&(!obj(data.zibroTankStart)||!hwValidStamp(data.zibroTankStart.startAt)||data.zibroCycles.some(c=>Date.parse(c.endAt)>Date.parse(data.zibroTankStart.startAt))))fail('ongeldige start van lopende tank');
+ for(const k of ['spot','gasExtra','contractGas','petrolPrice','currentPetrolPrice'])if(data.settings[k]!=null&&(!Number.isFinite(data.settings[k])||data.settings[k]<0))fail('ongeldige prijs: '+k);
+ if(data.petrolPriceHistory!=null){if(!obj(data.petrolPriceHistory))fail('ongeldige petroleumprijsgeschiedenis');for(const kind of ['official','purchase']){const rows=data.petrolPriceHistory[kind];if(!Array.isArray(rows))fail('ongeldige petroleumprijzen');const dates=new Set();for(const r of rows){if(!obj(r)||!hwValidDate(r.date)||!Number.isFinite(r.price)||r.price<=0||r.price>=20||dates.has(r.date))fail('ongeldige of dubbele petroleumprijs');dates.add(r.date);}}}
+ const previous=db;try{db=data;
+  for(const c of data.zibroCycles){const issues=hwTankCycleIssues(c).filter(i=>!['niet leeg bijgevuld','geen volledige 7-litercyclus','lopende test bij tankwissel nog niet bevestigd'].includes(i));if(issues.length)fail('tank '+c.endAt+': '+issues.join('; '));}
+ }finally{db=previous;}
 }
 $('hw135ImportButton').onclick=()=>$('import').click();
 $('import').onchange=async e=>{
@@ -1905,17 +1993,18 @@ $('import').onchange=async e=>{
   hw136ValidateBackup(data);
   const count=data.zibroTests.length;
   if(!confirm('HeatWise-back-up gevonden: '+file.name+' ('+count+' Zibro-testen).\n\nJe huidige opgeslagen gegevens worden vervangen. Wil je doorgaan?')){feedback.textContent='Geannuleerd. Geen gegevens gewijzigd.';return;}
+  hwCheckStorage();
   const recoveryKey='heatwise-recovery-before-restore-'+Date.now();
   try{localStorage.setItem(recoveryKey,JSON.stringify(db));}
   catch(_){throw Error('Onvoldoende opslagruimte voor een veiligheidskopie. Je gegevens zijn niet vervangen.');}
-  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  try{hwPersist(data);}
   catch(_){throw Error('Opslaan mislukt. Je vorige gegevens zijn veilig bewaard als herstelkopie.');}
   feedback.textContent='Back-up teruggezet. HeatWise wordt opnieuw geopend.';
   location.reload();
  }catch(err){feedback.textContent='Terugzetten mislukt: '+String(err.message||err);alert(feedback.textContent);}
  finally{button.disabled=false;}
 };
-$('reset').onclick=()=>{if(confirm('WAARSCHUWING: alle opgeslagen HeatWise-metingen en instellingen op dit toestel worden definitief gewist. Heb je eerst een veiligheidskopie gemaakt?')){localStorage.removeItem(KEY);location.reload()}};for(const id of ['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours']){const v=db.phase?.[id];if(v!==undefined)$(id).value=v;$(id).addEventListener('change',()=>{db.phase=Object.fromEntries(['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours'].map(k=>[k,$(k).value]));localStorage.setItem(KEY,JSON.stringify(db))})};$('spot').value=Number(db.settings.spot??8.8).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('reset').onclick=()=>{if(confirm('WAARSCHUWING: alle opgeslagen HeatWise-metingen en instellingen op dit toestel worden definitief gewist. Heb je eerst een veiligheidskopie gemaakt?')){hwResetStorage();location.reload()}};for(const id of ['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours']){const v=db.phase?.[id];if(v!==undefined)$(id).value=v;$(id).addEventListener('change',()=>{db.phase=Object.fromEntries(['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners','gHighHours'].map(k=>[k,$(k).value]));hwPersist()})};$('spot').value=Number(db.settings.spot??8.8).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 // V1.9.45: geen keuzelijsten voor tariefcategorie of index. GasRadar haalt automatisch een dagwaarde op.
 $('spot').addEventListener('input',()=>{updateGasEstimate();markPending()});
 updateGasEstimate();
@@ -1924,8 +2013,8 @@ const phaseIds=['zHighTemp','zLowTemp','zHighHours','gHighBurners','gLowBurners'
 function boundPhaseHours(){const total=Math.max(0,num('duration')||0),z=Math.min(total,Math.max(0,num('zSplit')||0)),g=Math.max(0,total-z);for(const [id,max] of [['zHighHours',z],['gHighHours',g]]){const el=$(id);el.max=String(max);const current=Number(el.value);if(!Number.isFinite(current)||current<0||current>max)el.value=String(Math.min(max,Math.max(0,current||0)));}}
 
 $('weatherProfile').value=db.profile||'custom';
-$('weatherProfile').addEventListener('change',()=>{const name=$('weatherProfile').value,profile=profileSettings[name];if(profile){for(const [id,value] of Object.entries(profile))$(id).value=value;db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));}boundPhaseHours();db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));db.profile=name;localStorage.setItem(KEY,JSON.stringify(db));markPending();});
-phaseIds.forEach(id=>$(id).addEventListener('input',()=>{if($('weatherProfile').value!=='custom'){$('weatherProfile').value='custom';db.profile='custom';localStorage.setItem(KEY,JSON.stringify(db))}}));
+$('weatherProfile').addEventListener('change',()=>{const name=$('weatherProfile').value,profile=profileSettings[name];if(profile){for(const [id,value] of Object.entries(profile))$(id).value=value;db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));}boundPhaseHours();db.phase=Object.fromEntries(phaseIds.map(id=>[id,$(id).value]));db.profile=name;hwPersist();markPending();});
+phaseIds.forEach(id=>$(id).addEventListener('input',()=>{if($('weatherProfile').value!=='custom'){$('weatherProfile').value='custom';db.profile='custom';hwPersist()}}));
 
 // v1.9.133 — tankprognose op basis van echte cycli, SET–ROOM en buitentemperatuur.
 // De brandstand is een schatting op meetmomenten, geen continu gemeten vermogen.
@@ -2113,6 +2202,7 @@ function hw131SimilarRate(cycles,target,cycleProfiles=null){
  return lowRate+(highRate-lowRate)*alpha;
 }
 function hw131TankForecast(startAt,endAt){
+ if(!hwValidStamp(startAt)||!hwValidStamp(endAt)||Date.parse(endAt)<Date.parse(startAt))return null;
  const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-5);
  if(!cycles.length)return null;
  const base=hw131SimilarRate(cycles,null);
@@ -2123,7 +2213,7 @@ function hw131TankForecast(startAt,endAt){
  // niet alle voorgaande branduren alsof de omstandigheden altijd gelijk waren.
  const from=Date.parse(startAt),until=Date.parse(endAt);
   const runs=(db.zibroRuns||[]).map(r=>({period:hwRunInterval(r),testId:r.source==='zibroTest'?r.id:null})).filter(x=>x.period);
-  const active=(db.zibroTests||[]).filter(t=>t.status==='active'&&t.start).map(t=>({period:[Date.parse(t.start),until],testId:t.id}));
+  const active=hwLiveZibroIntervals(until);
   const intervals=[...runs,...active].filter(x=>Number.isFinite(x.period[0])&&Number.isFinite(x.period[1])&&x.period[1]>from&&x.period[0]<until).sort((a,b)=>a.period[0]-b.period[0]);
   let consumed=0,lastEnd=from,minutes=0;
   for(const item of intervals){
@@ -2153,6 +2243,7 @@ function hw131TankForecast(startAt,endAt){
 // Dezelfde geregistreerde brandminuten krijgen dezelfde literinschatting in alle schermen.
 // De metingen van een andere test zijn nooit geldig voor deze brandbeurt.
 function hw135PricedSegments(segs,unit,fullHistory=false){
+  if(!Number.isFinite(unit)||unit<0)return [];
   // Een selectie van dagen/maanden mag de 7L-normalisatie niet zelf opnieuw
   // uitvoeren. Bereken altijd eerst de volledige brandgeschiedenis en neem
   // alleen daarna het gevraagde deel (proportioneel bij deelintervallen).
@@ -2257,7 +2348,7 @@ const zNumber=id=>{const raw=$(id).value.trim().replace(',','.');return raw===''
 function zRender(){const fmt=n=>n==null?'—':Number(n).toLocaleString('nl-BE',{maximumFractionDigits:2})+'°C';
 const oldLogs=db.zibroLogs.filter(x=>!x.testId||!db.zibroTests.some(t=>t.id===x.testId));
 $('zibroLog').innerHTML='<details><summary>Bekijk eerdere temperatuurmetingen ('+oldLogs.length+')</summary>'+oldLogs.slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).map(x=>'<div class="history hw-measurement"><b>'+escapeHtml(x.date)+' '+escapeHtml(x.time||'tijd onbekend')+'</b><div>Living '+fmt(x.living)+' · Keuken '+fmt(x.kitchen)+' · Buiten '+fmt(x.outside)+' · SET '+fmt(x.set)+' · ROOM '+fmt(x.room)+'</div><small>'+(x.type==='geschat'?'⚠️ Geschat':'✓ Gemeten / gemeld')+(x.note?' — '+escapeHtml(x.note):'')+'</small><button type="button" class="hw-measure-delete" data-zold-delete="'+escapeHtml(x.id)+'" aria-label="Verwijder deze meting" title="Verwijder meting">🗑</button></div>').join('')+'</details>';
-const relevantRuns=db.zibroRuns.filter(r=>r.date>='2026-10-19');
+const relevantRuns=db.zibroRuns.filter(r=>hwRunInterval(r));
 const cycleStart=db.zibroTankStart?.startAt||(db.zibroTankStart?.date?db.zibroTankStart.date+'T00:00:00':null);
 const minutes=cycleStart?hwCycleUsage(cycleStart,hwLocalISO()).minutes:0;
 const recentRuns=cycleStart?relevantRuns.filter(r=>{const p=hwRunInterval(r);return p&&p[1]>new Date(cycleStart).getTime();}):[];
@@ -2274,8 +2365,8 @@ let remainingText=remainingMinutes===null?'Nog onvoldoende tankgegevens':(estima
 let remainingHint=remainingMinutes===null?'Registreer een volledige tankcyclus om een schatting te krijgen.':
  'Indicatieve schatting op basis van '+recentCycles.length+' geldige tankcycli, SET, ROOM en buitentemperatuur waar gemeten. Recente en vergelijkbare cycli wegen zwaarder. Hoog vermogen zeer waarschijnlijk bij SET–ROOM ≥ 3°C; bij 2°C onzeker, bij 1°C wisselend of laag, bij 0°C meestal laag. Alleen meetmomenten zijn bekend, geen continu gemeten brandstanden of tankpeil. Een tankwaarschuwing gaat altijd voor.';
 if(db.tank?.status==='warning')remainingText='⚠️ Tankwaarschuwing: bijna leeg';
-const hwHistoricDiscrepancies=hwMeasuredCycles().filter(c=>{try{return Math.abs(hwCycleUsage(c.startAt,c.endAt).minutes-Number(c.minutes??Math.round(c.hours*60)))>2}catch(_){return false}});
-if(hwHistoricDiscrepancies.length)remainingHint+=' ⚠️ '+hwHistoricDiscrepancies.length+' oudere tankcyclus/cycli verschillen van de opgeslagen branduren. De historische cijfers zijn niet automatisch aangepast.';
+const hwHistoricDiscrepancies=(db.zibroCycles||[]).filter(c=>hwTankCycleIssues(c).length>0);
+if(hwHistoricDiscrepancies.length)remainingHint+=' ⚠️ '+hwHistoricDiscrepancies.length+' tankcyclus/cycli voldoen niet aan de algemene controles en tellen niet mee. De historische cijfers zijn niet automatisch aangepast.';
 $('zRunSummary').innerHTML='<div class="hw-hours-total">'+Math.floor(minutes/60)+' uur '+String(minutes%60).padStart(2,'0')+' min</div><div class="hw-hours-meta"><span>Deze tank · sinds '+hwDateText(String(cycleStart).slice(0,10))+'</span><strong>'+recentRuns.length+' brandbeurt'+(recentRuns.length===1?'':'en')+'</strong></div>'+
  '<div class="hw-remaining"><div class="hw-remaining-title">Geschatte resterende branduren</div><strong class="hw-remaining-value">'+remainingText+'</strong><div class="hw-remaining-note">'+remainingHint+'</div></div>';
 if(!cycleStart)$('zRunSummary').innerHTML='<div class="hw-hours-total" style="font-size:18px">Geen actieve tankcyclus</div><p class="tiny">Registreer een nieuwe tankcyclus wanneer je de Zibro werkelijk opnieuw hebt gevuld. Alle vroegere testen en maandkosten blijven behouden.</p>';
@@ -2287,9 +2378,9 @@ $('zCycleSummary').classList.toggle('hidden',!hwMeasuredCycles().length);
 const cycles=hwMeasuredCycles(),last=cycles.at(-1);
 $('zCycleSummary').innerHTML=last?'<div class="hw-cycle-box"><strong>✓ Laatste volledige tankcyclus</strong><div>'+hwDateText(last.startAt)+' → '+hwDateText(last.endAt)+'</div><div>'+hwFmt(last.litres)+' liter / '+Math.floor(Math.round(last.hours*60)/60)+' u '+String(Math.round(last.hours*60)%60).padStart(2,'0')+' min = <b>'+hwFmt(last.rate,3)+' liter/uur</b></div><small>Afgeleid uit bijgevulde liters en geregistreerde branduren, alleen betrouwbaar wanneer de vorige tank (bijna) leeg was.</small></div>':'<p class="tiny">Nog geen werkelijk gemeten volledige tankcyclus.</p>';
 }
-$('zLogDate').value=stamp();$('zRunDate').value=stamp();if(stamp()==='2026-10-19')$('zRunStart').value='18:00';
+$('zLogDate').value=stamp();$('zRunDate').value=stamp();
 $('zAddLog').onclick=()=>{const date=$('zLogDate').value,fields=[['zLogLiving','living'],['zLogKitchen','kitchen'],['zLogOutside','outside'],['zLogSet','set'],['zLogRoom','room']];if(!date)return alert('Vul een datum in');let x={id:Date.now().toString(),date,time:$('zLogTime').value,type:$('zLogType').value,note:$('zLogNote').value};for(const [id,k] of fields){x[k]=zNumber(id);if(Number.isNaN(x[k]))return alert('Controleer de temperatuur: '+id)}if(x.living==null&&x.kitchen==null)return alert('Vul minstens één binnentemperatuur in');db.zibroLogs.push(x);save();zRender();alert('Zibro-meting bewaard')};
-$('zAddRun').onclick=()=>{const date=$('zRunDate').value,a=$('zRunStart').value,b=$('zRunEnd').value;if(!date||!a||!b)return alert('Vul datum, start en einde in');const mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};let diff=mins(b)-mins(a);if(diff<=0)diff+=1440;if(diff>1200)return alert('Controleer de uren (maximaal 20 uur per beurt)');if(db.zibroRuns.some(r=>r.date===date&&r.start===a&&r.end===b))return alert('Deze branduren zijn al geregistreerd.');db.zibroRuns.push({id:Date.now(),date,start:a,end:b,minutes:diff});save();zRender();alert('Branduren bewaard')};
+$('zAddRun').onclick=()=>{const date=$('zRunDate').value,a=$('zRunStart').value,b=$('zRunEnd').value;if(!date||!a||!b)return alert('Vul datum, start en einde in');const mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};let diff=mins(b)-mins(a);if(diff===0)return alert('Start en einde mogen niet gelijk zijn.');if(diff<0)diff+=1440;if(diff>1200)return alert('Controleer de uren (maximaal 20 uur per beurt)');const candidate=hwRunInterval({date,start:a,end:b,minutes:diff});if(!candidate||hwRunOverlaps(candidate)||hwLiveZibroIntervals(Date.now()).some(x=>x.period[0]<candidate[1]&&x.period[1]>candidate[0]))return alert('Deze branduren overlappen een bestaande registratie.');if(candidate[1]>Date.now())return alert('De brandbeurt eindigt in de toekomst.');db.zibroRuns.push({id:Date.now(),date,start:a,end:b,minutes:diff});save();zRender();alert('Branduren bewaard')};
 
 
 // v1.9.27: eenvoudige Zibro-brandtesten; dezelfde lokale opslag en back-up als bestaande metingen.
@@ -2322,8 +2413,7 @@ const hw56ComfortHelp={cold:'HeatWise telt bij welke gemeten woningtemperaturen 
 const hw56StopHelp={away:'Je vertrekt. Een latere start kan met deze eindmeting worden vergeleken.',warm:'De woningtemperatuur is voldoende hoog. HeatWise kan de afkoeling tijdens de onderbreking volgen.',sleep:'Je gaat slapen. Een volgende start kan laten zien hoeveel de woning in de tussentijd is afgekoeld.',fuel:'Tank leeg of petroleum bijvullen. Alleen als de Zibro echt uitgaat, stop je de brandtest.'};
 const hw56DayKinds=()=>db.hwDayKinds||(db.hwDayKinds={});
 const hw56Vents=()=>db.hwVentilation||(db.hwVentilation=[]);
-const hw56Weather=()=>db.hwWeatherGaps||(db.hwWeatherGaps={});
-const hw56Finite=v=>v===null||v===undefined||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
+const hw56Finite=v=>{const n=hwNumber(v);return Number.isFinite(n)?n:null;};
 const hw56N=(v,d=1)=>Number(v).toLocaleString('nl-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const hw56Time=(iso)=>String(iso||'').slice(11,16);
 const hw56Date=(iso)=>String(iso||'').slice(0,10);
@@ -2395,20 +2485,10 @@ function hw56SaveSetChange(){
  if(next===null||Number.isNaN(next))return alert('Vul de nieuwe SET-temperatuur in.');
  if(prev!==null&&Math.abs(prev-next)<0.1)return alert('De SET-temperatuur is niet veranderd. Gebruik dan ‘Bewaar temperatuurmeting’.');
  const m=hwReadMeasurement(hwNow());if(!m)return;
- hw56TagMeasurement(m,t);m.setChanged=true;m.setReason=reason;m.previousSet=prev;
+ hw56TagMeasurement(m,t);m.eventType='setChange';m.setChanged=true;m.setReason=reason;m.previousSet=prev;
  hwStoreMeasurement(m,t);
  $('hwMeasurementFeedback').textContent='✓ SET gewijzigd en temperatuurmeting geregistreerd om '+hw56Time(m.when)+'. Je test loopt verder.';
  hw56ClearOptionalFields();
-}
-function hw56WeatherGaps(){
- const tests=hw56StoredTests(),out=[];
- for(let i=1;i<tests.length;i++){
-  const p=tests[i-1],t=tests[i];if(p.status!=='finished'||!p.end)continue;
-  const a=hw56Millis(p.end),b=hw56Millis(t.start),hrs=(b-a)/3600000;
-  if(!Number.isFinite(hrs)||hrs<1||hrs>24*35)continue;
-  out.push({key:String(p.id)+'|'+String(t.id),start:p.end,end:t.start,prev:p,next:t,hours:hrs});
- }
- return out;
 }
 // v1.9.133: echte start-/stopmetingen van verluchting vormen meetgrenzen.
 // De volledige meetperiode wordt niet meer afgekeurd wanneer vóór/na verluchten
@@ -2424,230 +2504,43 @@ function hw130AnalysisMeasures(t){
   const ref=before||after;
   if(!ref)continue;
   // Een SET-wijziging tijdens verluchting wordt niet fictief aan beide grenzen gekoppeld.
-  const changedDuring=base.some(m=>m.setChanged&&hw56Millis(hw56Moment(m))>hw56Millis(v.start)&&hw56Millis(hw56Moment(m))<hw56Millis(v.end));
+  const changedDuring=base.some(m=>(m.setChanged||m.eventType==='setChange')&&hw56Millis(hw56Moment(m))>hw56Millis(v.start)&&hw56Millis(hw56Moment(m))<hw56Millis(v.end));
   if(changedDuring)continue;
   const setBefore=hw56Finite(before?.set);
   const setAfter=hw56Finite(after?.set);
-  const stateSet=setBefore!==null?setBefore:setAfter;
+  const stateSet=setBefore!==null&&setAfter!==null&&Math.abs(setBefore-setAfter)<=.1?setBefore:null;
   for(const [which,when,living] of [['start',v.start,v.startLiving],['end',v.end,v.endLiving]]){
    if(base.some(m=>Math.abs(hw56Millis(hw56Moment(m))-hw56Millis(when))<1000))continue;
-   rows.push({id:v.id+'-'+which,when,living,set:stateSet,outside:Math.abs(hw56Millis(hw56Moment(ref))-hw56Millis(when))<=3*3600000?hw56Finite(ref.outside):null,room:null,eventType:'ventBoundary',ventBoundary:which,ventId:v.id});
+   rows.push({id:v.id+'-'+which,when,living,set:stateSet,outside:null,room:null,eventType:'ventBoundary',ventBoundary:which,ventId:v.id});
   }
  }
  return rows.sort((a,b)=>hw56Millis(hw56Moment(a))-hw56Millis(hw56Moment(b)));
 }
+// A heating forecast uses observations inside the actual test, not invented measurements.
+function hw56OtherHeatOverlaps(a,b,device){
+ const overlap=(start,end)=>{const x=Date.parse(start),y=end?Date.parse(end):Date.now();return Number.isFinite(x)&&Number.isFinite(y)&&x<b&&y>a;};
+ if(device==='zibro'&&(db.bellfiresTests||[]).some(t=>overlap(t.start,t.end)))return true;
+ if(device==='bellfires'&&((db.zibroRuns||[]).some(run=>{const p=hwRunInterval(run);return p&&p[0]<b&&p[1]>a;})||(db.zibroTests||[]).some(t=>t.status==='active'&&overlap(t.start,t.end))))return true;
+ return (db.mixedTests||[]).some(t=>(t.segments||[]).some(seg=>seg.device!==device&&overlap(seg.start,seg.end)));
+}
 function hw56Analyze(){
- const tests=hw56Completed(),rows=[],dailies=new Map(),gapInfos=[],powerStats={low:[],high:[]},comfortStats={cold:[],good:[],hot:[]};
- let totalMeas=0,missing=0;
+ const tests=hw56Completed(),rows=[];
  for(const t of tests){
-  const startDate=hw56Date(t.start),ms=hw130AnalysisMeasures(t),startTemp=hw56Finite(ms[0]?.living),lastTemp=hw56Finite(ms.at(-1)?.living);
-  totalMeas+=hw56Measures(t).length;
-  if(ms.length<2)missing++;
-  const day=dailies.get(startDate)||{date:startDate,tests:[],minutes:0,first:undefined,last:undefined};
-  day.tests.push(t);day.minutes+=Number(t.minutes)||Math.max(0,hw56Mins(hw56Millis(t.end)-hw56Millis(t.start)));
-  if(!day.first||hw56Millis(t.start)<hw56Millis(day.first.start))day.first=t;
-  if(!day.last||hw56Millis(t.end)>hw56Millis(day.last.end))day.last=t;
-  dailies.set(startDate,day);
-  for(const m of ms){
-   if(m.power&&powerStats[m.power])powerStats[m.power].push({set:hw56Finite(m.set),room:hw56Finite(m.room),date:startDate});
-   if(m.comfort&&comfortStats[m.comfort])comfortStats[m.comfort].push({temp:hw56Finite(m.living),date:startDate,time:hw56Time(hw56Moment(m))});
-  }
+  const ms=hw130AnalysisMeasures(t);
   for(let i=1;i<ms.length;i++){
    const a=ms[i-1],b=ms[i],at=hw56Millis(hw56Moment(a)),bt=hw56Millis(hw56Moment(b)),hrs=(bt-at)/3600000;
-   if(!Number.isFinite(hrs)||hrs<1/12||hrs>12)continue;
-   const x=hw56Finite(a.living),y=hw56Finite(b.living),sa=hw56Finite(a.set),sb=(b.eventType==='setChange'&&hw56Finite(b.previousSet)!==null?hw56Finite(b.previousSet):hw56Finite(b.set)),room=hw56Finite(a.room);
-   if(x===null||y===null)continue;
+   if(!Number.isFinite(hrs)||hrs<1/12||hrs>12||at<hw56Millis(t.start)||bt>hw56Millis(t.end)||hw56OtherHeatOverlaps(at,bt,'zibro'))continue;
+   const x=hw56Finite(a.living),y=hw56Finite(b.living),sa=hw56Finite(a.set),sb=b.eventType==='setChange'?hw56Finite(b.previousSet):hw56Finite(b.set);
+   if(x===null||y===null||x<0||x>45||y<0||y>45)continue;
    const outA=hw56Finite(a.outside),outB=hw56Finite(b.outside),outside=outA!==null?outA:outB;
-   // Voor een wijzigingsmeting b geldt vorige SET tot b; vanaf b de nieuwe SET.
-   // Bij oude onduidelijke gegevens met wisselende SET wordt het interval uitgesloten.
-   const changed=sa!==null&&sb!==null&&Math.abs(sa-sb)>0.1;
-   const vent=hw56VentOverlaps(at,bt);
-   const rise=y-x;
-   rows.push({test:t,a,b,hrs,delta:rise,speed:rise/hrs,outside,set:sa,room,roomTrend:hw56Finite(b.room)!==null&&room!==null?hw56Finite(b.room)-room:null,ventilatedBeforeStart:!!t.ventilatedBeforeStart,startTemp:x,houseEnd:y,gap:sa!==null&&room!==null?sa-room:null,changed,vent,period:Number(hw56Time(hw56Moment(a)).slice(0,2))<11?'Ochtend':Number(hw56Time(hw56Moment(a)).slice(0,2))<17?'Overdag':'Avond',dayKind:t.dayKind||hw56DayKinds()[startDate]||'',phase:rise>=0.25?'warm':Math.abs(rise)<=0.25?'hold':'cool'});
+   // Only an explicit change event fixes the time of the change. Old inferred flags
+   // do not prove when a change happened. Exclude an ambiguous preceding interval.
+   const changed=sa===null||sb===null||Math.abs(sa-sb)>0.1;
+   const vent=hw56VentOverlaps(at,bt),rise=y-x;
+   rows.push({test:t,a,b,hrs,delta:rise,speed:rise/hrs,outside:outside!==null&&outside>=-45&&outside<=55?outside:null,set:sa!==null&&sa>=10&&sa<=35?sa:null,startTemp:x,houseEnd:y,changed,vent,phase:rise>=0.25?'warm':Math.abs(rise)<=0.25?'hold':'cool'});
   }
  }
- for(const g of hw56WeatherGaps()){
-  const former=hw56Measures(g.prev).at(-1),latter=hw56Measures(g.next)[0],a=hw56Finite(former?.living),b=hw56Finite(latter?.living);
-  gapInfos.push({...g,previousTemp:a,newTemp:b,cooling:a!==null&&b!==null?a-b:null,vent:hw56VentOverlaps(hw56Millis(g.start),hw56Millis(g.end))});
- }
- return {tests,rows,dailies:[...dailies.values()].sort((a,b)=>b.date.localeCompare(a.date)),gapInfos,powerStats,comfortStats,totalMeas,missing};
-}
-function hw56AnalyzeIntervalGroups(rows,kind){
- const names=kind==='weather'?['Onder 0°C','0–5°C','5–10°C','10–15°C','15°C of meer']:kind==='gap'?['SET − ROOM: 0–1°C','SET − ROOM: 1–3°C','SET − ROOM: ≥3°C']:['SET ≤20°C','SET 21°C','SET ≥22°C'];
- const groups=names.map(name=>({name,rows:[],tests:new Set()}));
- for(const r of rows){
-  if(r.phase!=='warm'||r.vent||r.changed||r.hrs<=0||r.hrs>6)continue;
-  const v=kind==='weather'?r.outside:kind==='gap'?r.gap:r.set;if(v===null||!Number.isFinite(v))continue;
-  const ix=kind==='weather'?(v<0?0:v<5?1:v<10?2:v<15?3:4):kind==='gap'?(v<=1?0:v<3?1:2):v<=20?0:v<22?1:2;
-  const group=groups[ix];group.rows.push(r);group.tests.add(r.test.id);
- }
- for(const g of groups){let hh=0,dt=0;for(const r of g.rows){hh+=r.hrs;dt+=r.delta;}g.rate=hh>0?dt/hh:null;g.hours=hh;g.count=g.tests.size;}
- return groups;
-}
-function hw56RenderGroups(groups){
- const max=Math.max(1,...groups.map(g=>g.rate||0));
- return groups.map(g=>{
-  const label=g.rate===null?'Nog geen vergelijkbare metingen':hw56N(g.rate,2)+'°C/u';
-  const trust=g.rate===null?'':g.count>=3?'Voorlopig vergelijkbaar ('+g.count+' tests)':'Nog weinig gegevens ('+g.count+' test'+(g.count===1?'':'s')+')';
-  return '<div class="hw56-row"><strong>'+hw56Html(g.name)+'</strong> · '+hw56Html(label)+(g.rate!==null?'<div class="hw56-bar"><i style="width:'+Math.min(100,100*g.rate/max).toFixed(1)+'%"></i></div>':'')+'<small>'+hw56Html(trust||'Bij nieuwe tests wordt dit automatisch aangevuld.')+'</small></div>';
- }).join('');
-}
-function hw56BuildDaily(d){
- const sorted=[...d.tests].sort((a,b)=>hw56Millis(a.start)-hw56Millis(b.start)),first=sorted[0],last=sorted.at(-1),msFirst=hw56Measures(first),msLast=hw56Measures(last);
- const tempStart=hw56Finite(msFirst[0]?.living),tempEnd=hw56Finite(msLast.at(-1)?.living),date=d.date;
- const kind=first.dayKind||hw56DayKinds()[date]||'',kindLabel=hw56DayText[kind]||'Dagtype niet geregistreerd';
- const starts=sorted.map((t,i)=>{
-   const m=hw56Measures(t)[0],temp=hw56Finite(m?.living),reason=hw56StartText[t.startReason]||(i?'herstart · eerder vandaag verwarmd':'eerste geregistreerde verwarming van deze dag');
-   return hw56Time(t.start)+' ('+(temp===null?'temperatuur onbekend':hw56N(temp)+'°C')+'; '+reason+')';
- }).join(' · ');
- const startLabel=tempStart===null?'Starttemperatuur onbekend':'Eerste start woning '+hw56N(tempStart)+'°C';
- const lastLabel=tempEnd===null?'Eindtemperatuur onbekend':'einde '+hw56N(tempEnd)+'°C';
- return '<div class="hw56-row"><strong>'+hw56Html(hwDateText(date))+'</strong> · '+sorted.length+' brandbeurt'+(sorted.length===1?'':'en')+' · '+hw56Duration(d.minutes)+'<small>'+hw56Html(kindLabel)+' · start om '+hw56Html(starts)+' · '+startLabel+', '+lastLabel+'</small></div>';
-}
-function hw56RenderWeatherCard(ana){
- const gaps=ana.gapInfos,latest=gaps.at(-1),cache=hw56Weather();
- if(!latest)return '<div class="hw56-weather-status">Nog geen geschikte tussenperiode gevonden. Zodra je een Zibro-test na minstens een uur pauze opnieuw start, kan HeatWise de historische buitentemperaturen controleren.</div>';
- const item=cache[latest.key],recentCheck=item?.checkedAt?(' · laatste controle '+hw56FmtDateTime(item.checkedAt)):'',start=hw56FmtDateTime(latest.start),end=hw56FmtDateTime(latest.end);
- const out=['<div class="hw56-weather-status"><strong>Laatste onderzochte pauze</strong><br>'+hw56Html(start)+' → '+hw56Html(end)+' ('+hw56Duration(latest.hours*60)+')'];
- if(item&&item.status==='ok'){
-  out.push('<br>✓ Open-Meteo ('+hw56Html(item.sourceType||'weermodel')+')'+hw56Html(recentCheck)+'.<br>Gemiddeld '+hw56N(item.average)+'°C · laagste '+hw56N(item.minimum)+'°C · '+item.frostHours+' uur met vorst (op basis van uurlijkse waarden).');
-  if(latest.cooling!==null)out.push('<br>Woning volgens metingen '+(latest.cooling>=0?hw56N(latest.cooling)+'°C afgekoeld':hw56N(-latest.cooling)+'°C warmer geworden')+'.');
- }else if(item&&item.status==='error')out.push('<br>⚠️ Ophalen niet gelukt ('+hw56Html(item.message||'tijdelijk niet beschikbaar')+'). Geen weerconclusie berekend.');
- else out.push('<br>Nog niet opgehaald. De gegevens worden automatisch gecontroleerd bij het openen van HeatWise.');
- if(latest.vent)out.push('<br>🌬️ Er is in deze pauze verluchting geregistreerd; die kan mee een invloed hebben.');
- out.push('</div>');
- return out.join('');
-}
-function hw56SetChangeReport(ana){
- const entries=[];
- for(const t of ana.tests){const measures=hw56Measures(t);
-  for(let i=0;i<measures.length;i++){
-   const m=measures[i];if(!m.setChanged)continue;
-   const next=measures[i+1],when=hw56Moment(m),after=next?((hw56Millis(hw56Moment(next))-hw56Millis(when))/3600000):0;
-   let effect='Nog geen vergelijkbare vervolgmeting';
-   if(next&&after>=1/12&&after<=6&&hw56Finite(next.living)!==null&&hw56Finite(m.living)!==null&&Math.abs(hw56Finite(next.eventType==='setChange'?next.previousSet:next.set)-hw56Finite(m.set))<0.1&&!hw56VentOverlaps(hw56Millis(when),hw56Millis(hw56Moment(next)))){
-    const v=(Number(next.living)-Number(m.living))/after;
-    effect=(v>=0?'+':'')+hw56N(v,2)+'°C/u in volgend interval';
-   }
-   entries.push({when,prev:hw56Finite(m.previousSet),set:hw56Finite(m.set),reason:m.setReason||'',effect});
-  }
- }
- entries.sort((a,b)=>hw56Millis(b.when)-hw56Millis(a.when));
- if(!entries.length)return '<p class="hw56-note">Nog geen afzonderlijk geregistreerde SET-wijzigingen. Temperatuurverschillen uit oudere tests blijven wel in de overige analyses staan.</p>';
- return entries.slice(0,4).map(m=>'<div class="hw56-row"><strong>'+hw56Html(hw56FmtDateTime(m.when))+'</strong> · '+(m.prev===null?'SET onbekend':hw56N(m.prev)+'°C')+' → '+(m.set===null?'—':hw56N(m.set)+'°C')+'<small>'+
-  hw56Html({fast:'Sneller opwarmen',comfort:'Warmer zitten',maintain:'Gewenste temperatuur behouden',hot:'Te warm in huis'}[m.reason]||'Reden niet geregistreerd')+' · '+hw56Html(m.effect)+'</small></div>').join('')+
-  '<p class="hw56-note">'+entries.length+' SET-wijziging(en) geregistreerd. Het effect is een gemeten samenhang, geen bewijs van de oorzaak.</p>';
-}
-function hw56DayPattern(ana){
- const groups=['Ochtend','Overdag','Avond'];
- const intervals=ana.rows.filter(r=>r.phase==='warm'&&!r.vent&&!r.changed);
- const out=groups.map(k=>{
-  const arr=intervals.filter(r=>r.period===k),n=new Set(arr.map(r=>r.test.id)).size,h=arr.reduce((a,r)=>a+r.hrs,0),delta=arr.reduce((a,r)=>a+r.delta,0);
-  return '<div class="hw56-row"><strong>'+k+'</strong> · '+(h>0?'+'+hw56N(delta/h,2)+'°C/u':'Nog geen bruikbare opwarming')+'<small>'+(n?n+' test(s) · '+(n<3?'voorlopige indicatie':'meer meetgegevens beschikbaar'):'Geen geschikte metingen')+'</small></div>';
- }).join('');
- const types={office:0,telework:0,home:0,unknown:0};
- for(const d of ana.dailies){const k=d.first.dayKind||hw56DayKinds()[d.date]||'unknown';types[k]=(types[k]||0)+1;}
- return out+'<p class="hw56-note">Testdagen: '+types.office+' kantoordag(en), '+types.telework+' thuiswerkdag(en), '+types.home+' vrije dag(en), '+types.unknown+' zonder dagtype. Bij elke nieuwe test telt de gemeten beginsituatie mee.</p>'+
-  '<p class="hw56-note">Stopredenen (indien aangeduid): '+ana.tests.filter(t=>t.stopReason).length+' van '+ana.tests.length+' tests. Deze helpen onderbrekingen zoals vertrek, slapen en een warme woning te onderscheiden.</p>';
-}
-function hw56ComfortReport(ana){
- const nice=ana.comfortStats.good.filter(x=>x.temp!==null),cold=ana.comfortStats.cold.filter(x=>x.temp!==null),hot=ana.comfortStats.hot.filter(x=>x.temp!==null),rows=[];
- if(nice.length)rows.push('aangenaam bij gemiddeld '+hw56N(nice.reduce((a,b)=>a+b.temp,0)/nice.length)+'°C ('+nice.length+' metingen)');
- if(cold.length)rows.push('te fris bij gemiddeld '+hw56N(cold.reduce((a,b)=>a+b.temp,0)/cold.length)+'°C ('+cold.length+' metingen)');
- if(hot.length)rows.push('te warm bij gemiddeld '+hw56N(hot.reduce((a,b)=>a+b.temp,0)/hot.length)+'°C ('+hot.length+' metingen)');
- return rows.length?'<p class="hw56-note">'+hw56Html(rows.join(' · '))+'. Dit zijn persoonlijke beoordelingen, geen vaste temperatuurnormen.</p>':'';
-}
-function hw56WeatherComparisons(ana){
- const cache=hw56Weather();const items=ana.gapInfos.filter(g=>g.cooling!==null&&cache[g.key]?.status==='ok');
- if(!items.length)return '';
- return '<div class="hw56-section"><h3>❄️ Afkoeling tijdens pauzes</h3>'+items.slice(-4).reverse().map(g=>{
-  const w=cache[g.key];return '<div class="hw56-row">'+hw56Html(hw56FmtDateTime(g.start))+' → '+hw56Html(hw56FmtDateTime(g.end))+'<small>Woning '+(g.cooling>=0?hw56N(g.cooling)+'°C koeler':hw56N(-g.cooling)+'°C warmer')+' · buiten gemiddeld '+hw56N(w.average)+'°C · '+w.frostHours+' uur vorst'+(g.vent?' · verluchting geregistreerd':'')+'</small></div>';
- }).join('')+'<p class="hw56-note">De historische buitentemperatuur helpt om meerdere pauzes te vergelijken, maar bewijst niet de oorzaak van afkoeling.</p></div>';
-}
-function hw56RenderWinter(){
- const saved=$('hwSavedTests'),register=$('register');if(!saved||!register)return;
- let card=$('hw56WinterCard');if(!card){card=document.createElement('div');card.className='card hw56-winter';card.id='hw56WinterCard';const results=saved.closest('.hw-results-card');if(results)results.before(card);else register.append(card);}
- const ana=hw56Analyze(),rows=ana.rows,valid=rows.filter(r=>!r.vent&&!r.changed&&r.phase==='warm');
- const hours=valid.reduce((n,r)=>n+r.hrs,0),warming=valid.reduce((n,r)=>n+r.delta,0),avg=hours?warming/hours:null;
- const distinct=new Set(valid.map(r=>r.test.id)).size;
- const outdoors=hw56AnalyzeIntervalGroups(rows,'weather'),power=hw56AnalyzeIntervalGroups(rows,'gap'),sets=hw56AnalyzeIntervalGroups(rows,'set');
- const hold=rows.filter(r=>r.phase==='hold'&&!r.vent&&!r.changed).length;
- const ventCount=rows.filter(r=>r.vent).length,changes=ana.tests.reduce((n,t)=>n+hw56Measures(t).filter(m=>m.setChanged).length,0);
- const newest=ana.dailies.slice(0,5);
- const cooling=ana.gapInfos.filter(g=>g.cooling!==null&&g.hours>=0.75),firstCold=ana.dailies.filter(d=>{const first=hw56Measures(d.first)[0];return hw56Finite(first?.living)!==null&&hw56Finite(first.living)<=18;}).length;
- const desc=ana.tests.length===0?'Start een test met temperatuurmetingen om de analyse op te bouwen.':!valid.length?'Er zijn nog onvoldoende geschikte tussenmetingen om een betrouwbare opwarmsnelheid te berekenen.':'Er zijn '+distinct+' test'+(distinct===1?'':'s')+' met meetintervallen waarin de woning opwarmde. '+(distinct<3?'Dit is nog een eerste indicatie; voor een betrouwbare vergelijking zijn meer tests nodig.':'De resultaten worden bijgewerkt met iedere afgeronde test.')
-  +(ventCount?' Meetintervallen met geregistreerde verluchting zijn niet in de gewone opwarmvergelijking opgenomen.':'');
- card.innerHTML='<h2>📊 Mijn Zibro-winteranalyse</h2><p class="tiny">Altijd zichtbaar · wordt automatisch herberekend na iedere afgeronde test.</p>'+
-  '<div class="hw56-grid"><div class="hw56-stat"><small>Afgeronde Zibro-tests</small><strong>'+ana.tests.length+'</strong><small>'+ana.totalMeas+' bruikbare temperatuurmetingen</small></div><div class="hw56-stat"><small>Opwarming in geschikte intervallen</small><strong>'+(avg===null?'—':('+'+hw56N(avg,2)+'°C/u'))+'</strong><small>'+distinct+' test(s) · exclusief verluchting en SET-overgangen</small></div></div>'+
-  '<p class="hw56-note">'+hw56Html(desc)+'</p>'+
-  '<div class="hw56-section"><h3>🌡️ Opwarming bij verschillende buitentemperaturen</h3>'+hw56RenderGroups(outdoors)+'<p class="hw56-note">Alleen werkelijk gemeten temperatuurstijgingen; verschillen in begintemperatuur, tijdstip en SET kunnen resultaten beïnvloeden.</p></div>'+
-  '<div class="hw56-section"><h3>🔥 SET, ROOM en verwarmingsgedrag</h3>'+hw56RenderGroups(power)+'<p class="hw56-note">SET − ROOM is een indicatie van de warmtevraag, geen rechtstreekse vermogensmeting. '+changes+' vastgelegde SET-wijziging(en), '+hold+' stabiele meetintervallen.</p>'+
-  '<h3 style="margin-top:12px">Opwarming per SET-instelling</h3>'+hw56RenderGroups(sets)+'</div>'+
-  '<div class="hw56-section"><h3>🕒 Ochtend, overdag en avond</h3>'+hw56DayPattern(ana)+'</div>'+
-  '<div class="hw56-section"><h3>↕ SET-wijzigingen</h3>'+hw56SetChangeReport(ana)+'</div>'+
-  '<div class="hw56-section"><h3>🏠 Mijn verwarmingsdagen</h3>'+(newest.length?newest.map(hw56BuildDaily).join(''):'<p class="hw56-note">Nog geen afgeronde testdagen.</p>')+
-  '<p class="hw56-note">'+cooling.length+' pauze(s) met begin- en eindmeting om afkoeling te vergelijken. '+firstCold+' dag(en) begonnen met een gemeten woningtemperatuur van hoogstens 18°C. Eerdere brandbeurten op dezelfde dag worden meegeteld.</p></div>'+
-  '<div class="hw56-section"><h3>😊 Comfort en waargenomen brandstand</h3>'+
-  '<div class="hw56-row">Te koud: '+ana.comfortStats.cold.length+' · aangenaam: '+ana.comfortStats.good.length+' · te warm: '+ana.comfortStats.hot.length+' meting(en)</div>'+
-  '<div class="hw56-row">Zelf waargenomen lager vermogen: '+ana.powerStats.low.length+' · hoger vermogen: '+ana.powerStats.high.length+' melding(en)</div>'+
-  hw56ComfortReport(ana)+'<p class="hw56-note">Deze keuzes zijn optioneel. Ontbrekende comfort- of vermogensmeldingen worden niet ingevuld of geraden.</p></div>'+
-  '<div class="hw56-section"><h3>🌤️ Historische weergegevens · controle</h3>'+hw56RenderWeatherCard(ana)+
-  '<button type="button" id="hw56WeatherRefresh" class="btn alt wide">↻ Weergegevens opnieuw controleren</button><p class="hw56-note">Bron: Open-Meteo voor Tienen, 50,8074° N / 5,1037° E. Dit zijn modelgegevens, geen thermometer in je woning. Alleen werkelijk beschikbare uren tellen mee.</p></div>'+
-  hw56WeatherComparisons(ana)+
-  '<div class="hw56-section"><h3>💡 Wat leert HeatWise?</h3><p class="hw56-note">'+hw56Html(desc)+' Verschillende begintemperaturen en SET-waarden worden niet als identieke tests behandeld. De temperatuur bij het opnieuw starten is steeds werkelijk gemeten; zonder een eindmeting kan HeatWise de afkoeling niet betrouwbaar bepalen.</p></div>';
-}
-let hw56WeatherBusy=false;
-function hw56WeatherUrl(kind,from,to){
- const base=kind==='archive'?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
- return base+'?latitude=50.8074&longitude=5.1037&hourly=temperature_2m&timezone=Europe%2FBrussels&start_date='+from+'&end_date='+to;
-}
-async function hw56FetchWeatherGap(g){
- const startMs=hw56Millis(g.start),endMs=hw56Millis(g.end),nowMs=Date.now();
- const limitDate=new Date(nowMs-5*86400000),asDay=x=>x.toISOString().slice(0,10);
- const cutoff=asDay(limitDate),first=hw56Date(g.start),last=hw56Date(g.end);
- let segments=[];
- if(last<cutoff)segments=[{kind:'archive',start:first,end:last}];
- else if(first>=cutoff)segments=[{kind:'forecast',start:first,end:last}];
- else{
-  const prev=new Date(cutoff+'T12:00:00Z');prev.setUTCDate(prev.getUTCDate()-1);
-  segments=[{kind:'archive',start:first,end:asDay(prev)},{kind:'forecast',start:cutoff,end:last}];
- }
- let samples=[],sources=[];
- for(const seg of segments){
-  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
-  try{
-   const resp=await fetch(hw56WeatherUrl(seg.kind,seg.start,seg.end),{signal:controller.signal,cache:'no-store'});
-   if(!resp.ok)throw new Error('weerbron geeft '+resp.status);
-   const j=await resp.json(),times=j?.hourly?.time,values=j?.hourly?.temperature_2m;
-   if(!Array.isArray(times)||!Array.isArray(values)||!times.length||times.length!==values.length)throw new Error('geen uurlijkse temperaturen');
-   for(let i=0;i<times.length;i++){
-    const t=hw56Millis(times[i]),v=hw56Finite(values[i]);
-    if(v!==null&&t>=startMs-1800000&&t<=endMs+1800000)samples.push({time:times[i],value:v});
-   }
-   sources.push(seg.kind);
-  }finally{clearTimeout(timeout);}
- }
- const unique=new Map();for(const x of samples)unique.set(x.time,x);
- samples=[...unique.values()].sort((a,b)=>hw56Millis(a.time)-hw56Millis(b.time));
- if(samples.length<2)throw new Error('onvoldoende uurlijkse metingen voor deze pauze');
- const vals=samples.map(x=>x.value),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
- return {status:'ok',average:avg,minimum:Math.min(...vals),maximum:Math.max(...vals),frostHours:vals.filter(v=>v<0).length,hourCount:vals.length,checkedAt:hwNow(),sourceType:sources.join(' + '),start:g.start,end:g.end};
-}
-async function hw56SyncWeather(force=false){
- if(hw56WeatherBusy)return;
- const gaps=hw56WeatherGaps();if(!gaps.length)return;
- const selected=force?gaps.slice(-1):gaps.slice(-6).filter(g=>{const old=hw56Weather()[g.key];return !old||(old.status==='error'&&(!old.checkedAt||Date.now()-hw56Millis(old.checkedAt)>3600000));});
- if(!selected.length)return;
- hw56WeatherBusy=true;
- const btn=$('hw56WeatherRefresh');if(btn){btn.disabled=true;btn.textContent='Weergegevens ophalen…';}
- try{
-  for(const g of [...selected].reverse()){
-   try{hw56Weather()[g.key]=await hw56FetchWeatherGap(g);}
-   catch(e){hw56Weather()[g.key]={status:'error',start:g.start,end:g.end,checkedAt:hwNow(),message:e?.name==='AbortError'?'time-out':String(e?.message||'tijdelijk niet beschikbaar').slice(0,110)};}
-   localStorage.setItem(KEY,JSON.stringify(db));
-   hw56RenderWinter();
-  }
- }finally{hw56WeatherBusy=false;const live=$('hw56WeatherRefresh');if(live){live.disabled=false;live.textContent='↻ Weergegevens opnieuw controleren';}}
+ return {tests,rows};
 }
 // Nieuwe bediening; geen achtergrondalarmen, geluid of notificaties.
 (function hw56Wire(){
@@ -2656,7 +2549,6 @@ async function hw56SyncWeather(force=false){
  $('hw56DayKind')?.addEventListener('change',()=>{if(!hwCurrent()){$('hw56StartReason').value=hw56GuessStart();hw56RefreshChoiceInfo();}});
  $('hw56SaveSet')?.addEventListener('click',hw56SaveSetChange);
  $('hw56VentSave')?.addEventListener('click',hw56RegisterVent);
- $('register')?.addEventListener('click',e=>{if(e.target.closest('#hw56WeatherRefresh'))hw56SyncWeather(true);});
  hw56StartPrep();hw56RenderVents();
 })();
 
@@ -2692,39 +2584,59 @@ function hwRenderSavedTests(){
  box.innerHTML='<details id="hwCompletedAll" '+(wasOpen?'open':'')+'><summary>📁 Bekijk alle afgeronde tests ('+tests.length+')</summary>'+cards+'</details>';
 }
 
+// Removing a mistaken burn record changes the derived tank summaries as one operation.
+// A tank with no remaining evidence is removed as a consumption cycle, not invented.
+function hwPlanRunDeletion(removed,activeTest=null){
+ const spans=removed.map(hwRunInterval).filter(Boolean);if(activeTest?.status==='active'&&hwValidStamp(activeTest.start))spans.push([Date.parse(activeTest.start),Date.now()]);
+ return db.zibroCycles.filter(c=>spans.some(p=>p[0]<Date.parse(c.endAt)&&p[1]>Date.parse(c.startAt))).map(c=>({id:c.id,valid:hwTankCycleIssues(c).every(i=>['niet leeg bijgevuld','geen volledige 7-litercyclus'].includes(i)||(i==='lopende test bij tankwissel nog niet bevestigd'&&activeTest?.status==='active'&&Date.parse(activeTest.start)<Date.parse(c.endAt)))}));
+}
+function hwApplyRunDeletion(plan){
+ for(const item of plan){
+  const c=db.zibroCycles.find(x=>x.id===item.id);if(!c||!item.valid)continue;
+  const u=hwCycleUsage(c.startAt,c.endAt);
+  if(u.overlap||u.minutes<=0||c.litres/(u.minutes/60)>=5){
+   db.zibroCycles=db.zibroCycles.filter(x=>x!==c);db.refills=db.refills.map(r=>{if(String(r.cycleId||r.id)!==String(c.id))return r;const copy={...r,hours:null,consumptionUnknown:true};delete copy.cycleId;return copy;});
+   if(db.tank?.lastCycleId===c.id)delete db.tank.lastCycleId;
+   continue;
+  }
+  c.minutes=u.minutes;c.hours=u.minutes/60;c.rate=c.litres/c.hours;c.runCount=u.coverage;c.overlapDetected=false;
+  if(c.includesActiveAtRefill&&!hwActiveRefillCycleVerified(c)){c.includesActiveAtRefill=false;}
+  for(const r of db.refills)if(String(r.cycleId||r.id)===String(c.id))r.hours=c.hours;
+ }
+}
 function hwDeleteTest(id){
  const t=db.zibroTests.find(x=>x.id===id);if(!t)return;
  const count=Array.isArray(t.measurements)?t.measurements.length:0;
+ const removed=db.zibroRuns.filter(x=>x.source==='zibroTest'&&x.id===id),plan=hwPlanRunDeletion(removed,t);
  const reason=t.status==='active'?'Deze lopende proef':'Deze afgeronde test';
- const warning=t.inTankCycle&&db.zibroCycles.length?'\nLET OP: er zijn al tankcycli afgesloten. Controleer na het verwijderen of je historische verbruikscijfers nog kloppen.':'';
- if(!confirm(reason+' verwijderen, inclusief '+count+' bijbehorende temperatuurmeting(en) en eventueel geregistreerde branduren?\n\nAndere Zibro-metingen, echte brandbeurten en instellingen blijven behouden.'+warning))return;
+ const warning=plan.length?'\n\nDeze brandtijd zit in '+plan.length+' afgesloten tankcyclus(sen). Alleen verwijderen als deze brandtijd NIET werkelijk heeft plaatsgevonden. Betrouwbare tankberekeningen worden opnieuw afgeleid; een cyclus zonder bewijs wordt verwijderd.':'';
+ if(!confirm(reason+' verwijderen, inclusief '+count+' bijbehorende temperatuurmeting(en) en eventueel geregistreerde branduren?'+warning))return;
+ try{hwCheckStorage();localStorage.setItem('heatwise-recovery-before-delete',JSON.stringify(db));}catch(e){return alert('Verwijderen afgebroken: veiligheidskopie kon niet worden gemaakt.');}
  db.zibroTests=db.zibroTests.filter(x=>x.id!==id);
  db.zibroLogs=db.zibroLogs.filter(x=>x.testId!==id);
-  db.zibroRuns=db.zibroRuns.filter(x=>!(x.source==='zibroTest'&&x.id===id));
-  if(Array.isArray(db.hwVentilation))db.hwVentilation=db.hwVentilation.filter(x=>x.testId!==id);
-  if(db.hwActiveVentilation?.testId===id)delete db.hwActiveVentilation;
-  for(const field of ['hwWeatherGaps','hw57WeatherGaps']){
-   if(db[field]&&typeof db[field]==='object')for(const key of Object.keys(db[field]))if(key.split('|').includes(String(id)))delete db[field][key];
-  }
-  hwStoppedAt=null;
- $('hwStopNote').value='';$('hwNote').value='';$('hwMeasurementFeedback').textContent='';
+ db.zibroRuns=db.zibroRuns.filter(x=>!removed.includes(x));
+ if(Array.isArray(db.hwVentilation))db.hwVentilation=db.hwVentilation.filter(x=>x.testId!==id);
+ if(db.hwActiveVentilation?.testId===id)delete db.hwActiveVentilation;
+ for(const field of ['hwWeatherGaps','hw57WeatherGaps'])if(db[field]&&typeof db[field]==='object')for(const key of Object.keys(db[field]))if(key.split('|').includes(String(id)))delete db[field][key];
+ hwApplyRunDeletion(plan);
+ hwStoppedAt=null;$('hwStopNote').value='';$('hwNote').value='';$('hwMeasurementFeedback').textContent='';
  save();zRender();hwUpdate();
- alert('De proef is verwijderd. Bijbehorende metingen en branduren tellen niet meer mee.');
+ alert('De proef is verwijderd. Bijbehorende metingen en foutieve branduren tellen niet meer mee.'+(plan.some(x=>!x.valid)?' Een eerder onbetrouwbare tankcyclus blijft afgekeurd.':''));
 }
 let hwLastAutoFill='';
 function hwAutofill(t){if(!t||!t.measurements?.length)return;const m=t.measurements.at(-1),key=t.id+':'+m.id;if(hwLastAutoFill===key)return;for(const [id,name] of [['hwOutside','outside'],['hwLiving','living'],['hwSet','set'],['hwRoom','room'],['hwKitchen','kitchen']])$(id).value=m[name]==null?'':hwTempDisplay(m[name]);$('hwNote').value='';hwLastAutoFill=key;}
 function hwUpdate(){hwRenderSavedTests();const t=hwCurrent(),active=!!t;if(active)hwAutofill(t);$('hwStartTest').classList.toggle('hidden',active);$('hw56StartChoices')?.classList.toggle('hidden',active);$('hwActiveTest').classList.toggle('hidden',!active);$('hwStopOptions').classList.add('hidden');if(active){$('hwTestStatus').textContent='🟢 Test loopt sinds '+hwDateText(t.start.slice(0,16))+' · '+t.measurements.length+' meting(en) opgeslagen.'; $('hwTestSummary').textContent='Je kunt HeatWise sluiten: deze test blijft bewaard tot je hem stopt.';}else{$('hwTestStatus').textContent='Geen lopende Zibro-test.';const last=db.zibroTests.at(-1);$('hwTestSummary').textContent=last&&last.status==='finished'?'Laatste test: '+hwDateText(last.start.slice(0,16))+' · '+last.minutes+' minuten brandtijd.':'';}}
-function hwReadMeasurement(when,final=false){const vals=[['hwOutside','outside'],['hwLiving','living'],['hwSet','set'],['hwRoom','room'],['hwKitchen','kitchen']];const m={id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),when,date:hwLocalDate(when),time:hwLocalTime(when),type:'gemeten',note:$('hwNote').value.trim(),final};for(const [id,key] of vals){m[key]=hwNum(id);if(Number.isNaN(m[key])){alert('Controleer het getal bij '+$(id).previousElementSibling.textContent);return null}}if(m.living==null){alert('Vul de woningtemperatuur (woonkamer) in voor deze meting.');return null}hw56TagMeasurement(m,hwCurrent());return m}
+function hwReadMeasurement(when,final=false){const vals=[['hwOutside','outside'],['hwLiving','living'],['hwSet','set'],['hwRoom','room'],['hwKitchen','kitchen']];const m={id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),when,date:hwLocalDate(when),time:hwLocalTime(when),type:'gemeten',note:$('hwNote').value.trim(),final};for(const [id,key] of vals){m[key]=hwNum(id);if(Number.isNaN(m[key])){alert('Controleer het getal bij '+$(id).previousElementSibling.textContent);return null}}if(m.living==null){alert('Vul de woningtemperatuur (woonkamer) in voor deze meting.');return null}for(const [k,lo,hi] of [['living',0,45],['outside',-60,60],['set',10,35],['room',-20,60],['kitchen',-20,60]]){if(m[k]!=null&&(m[k]<lo||m[k]>hi)){alert('Temperatuur buiten geldig bereik: '+k);return null;}}hw56TagMeasurement(m,hwCurrent());return m}
 function hwStoreMeasurement(m,t){t.measurements.push(m);db.zibroLogs.push({...m,testId:t.id});save();zRender();$('hwNote').value='';$('hwMeasurementFeedback').textContent='Meting van '+m.time+' bewaard. De test loopt verder.';hwUpdate()}
 $('hwSavedTests').addEventListener('click',e=>{
  const one=e.target.closest('[data-hw-measure]');if(one){const t=db.zibroTests.find(x=>x.id===one.dataset.hwTest);if(!t)return;const m=t.measurements.find(x=>x.id===one.dataset.hwMeasure);if(!m)return;if(!confirm('Temperatuurmeting van '+(m.time||String(m.when||'').slice(11,16)||'onbekend tijdstip')+' verwijderen? Alleen deze meting en haar opmerking verdwijnen. Andere metingen en branduren blijven behouden.'))return;t.measurements=t.measurements.filter(x=>x.id!==m.id);db.zibroLogs=db.zibroLogs.filter(x=>!(x.testId===t.id&&x.id===m.id));save();zRender();hwUpdate();return;}
  const b=e.target.closest('[data-hw-delete]');if(b)hwDeleteTest(b.dataset.hwDelete)
 });
-$('zibroLog').addEventListener('click',e=>{const b=e.target.closest('[data-zold-delete]');if(!b)return;const m=db.zibroLogs.find(x=>String(x.id)===b.dataset.zoldDelete);if(!m)return;if(!confirm('Alleen deze oudere temperatuurmeting en haar opmerking verwijderen?'))return;if(String(m.id).startsWith('initial-'))db.deletedInitialLogIds.push(m.id);db.zibroLogs=db.zibroLogs.filter(x=>x.id!==m.id);save();zRender()});
+$('zibroLog').addEventListener('click',e=>{const b=e.target.closest('[data-zold-delete]');if(!b)return;const m=db.zibroLogs.find(x=>String(x.id)===b.dataset.zoldDelete);if(!m)return;if(!confirm('Alleen deze oudere temperatuurmeting en haar opmerking verwijderen?'))return;db.zibroLogs=db.zibroLogs.filter(x=>x.id!==m.id);save();zRender()});
 $('hwDiscardActive').onclick=()=>{const t=hwCurrent();if(t)hwDeleteTest(t.id)};
 $('hwDiscardFromStop').onclick=()=>{const t=hwCurrent();if(t)hwDeleteTest(t.id)};
 $('hwStartTest').onclick=()=>{
- if(hwCurrent())return alert('Er loopt al een test.');
+ if(hwCurrent()||hwLiveMixedSegments('zibro').length)return alert('Er loopt al een Zibro-test of Zibro-brandfase.');
  const start=hwNow(),m=hwReadMeasurement(start);if(!m)return;
  const kind=$('hw56DayKind')?.value||'';
  const officeMoment=kind==='office'?(document.querySelector('input[name="hw111OfficeMoment"]:checked')?.value||''):'';
@@ -2740,25 +2652,25 @@ $('hwStartTest').onclick=()=>{
   $('hw68ZVent').checked=false;
  }
  db.zibroTests.push(t);db.zibroLogs.push({...m,testId:t.id});
- hwLastAutoFill='';save();zRender();$('hwMeasurementFeedback').textContent='Beginmeting bewaard. De test loopt.';hwUpdate();hw56SyncWeather(false);
+ hwLastAutoFill='';save();zRender();$('hwMeasurementFeedback').textContent='Beginmeting bewaard. De test loopt.';hwUpdate();
 };
 $('hwSaveMeasurement').onclick=()=>{const t=hwCurrent();if(!t)return;const m=hwReadMeasurement(hwNow());if(m){hwStoreMeasurement(m,t);hw56ClearOptionalFields()}};
 let hwStoppedAt=null;
 $('hwStopTest').onclick=()=>{if(!hwCurrent())return;hwStoppedAt=hwNow();hwFinish(false)};
 $('hwCancelStop').onclick=()=>{hwStoppedAt=null;$('hwStopOptions').classList.add('hidden')};
-function hwFinish(withReading,confirmedReading=null){const t=hwCurrent();if(!t)return;const end=hwStoppedAt||hwNow(),mins=hwMinutes(t.start,end);if(mins<0)return alert('Het einduur ligt voor het startuur. Controleer de klok van je toestel.');if(mins>60*24*7&&!confirm('Deze test duurt meer dan 7 dagen. Klopt dat?'))return;
+function hwFinish(withReading,confirmedReading=null){const t=hwCurrent();if(!t)return;const end=hwStoppedAt||hwNow(),mins=hwMinutes(t.start,end);if(!Number.isFinite(mins)||mins<=0)return alert('De test moet minstens één geregistreerde minuut duren. Controleer het einduur.');if(mins>60*24*7&&!confirm('Deze test duurt meer dan 7 dagen. Klopt dat?'))return;
+if(hwRunOverlaps([Date.parse(t.start),Date.parse(end)]))return alert('De brandtijd overlapt een bestaande registratie. Corrigeer de foutieve test voordat je deze afsluit.');
 let m=null;if(withReading){m=confirmedReading||hwReadMeasurement(end,true);if(!m)return;}const stopNote='';if(m){m.note=[m.note,stopNote].filter(Boolean).join(' · ');hwStoreMeasurement(m,t)}t.status='finished';t.end=end;t.minutes=mins;t.stopNote=stopNote;t.stopReason='';
 const date=hwLocalDate(t.start),start=hwLocalTime(t.start),finish=hwLocalTime(end);
 // Gebruik dezelfde lijst als de oude tankcyclus, zonder bestaande branduren te verdubbelen.
-const overlap=db.zibroRuns.some(r=>{const p=hwRunInterval(r);return p&&new Date(t.start).getTime()<p[1]&&new Date(t.end).getTime()>p[0]});
-if(!overlap){db.zibroRuns.push({id:t.id,date,start,end:finish,minutes:mins,source:'zibroTest'});t.inTankCycle=true;}else{t.inTankCycle=false;t.warning='Brandtijd overlapt een eerder geregistreerde beurt en is niet dubbel toegevoegd.';}
-save();zRender();$('hwStopNote').value='';$('hwNote').value='';hwStoppedAt=null;hwUpdate();hw56StartPrep();hw56ClearOptionalFields();hw56SyncWeather(false);alert('Test beëindigd. Brandtijd: '+Math.floor(mins/60)+' u '+mins%60+' min.'+(t.inTankCycle?'':' Let op: overlappende branduren zijn niet dubbel geteld.'))}
+db.zibroRuns.push({id:t.id,date,start,end:finish,startAt:t.start,endAt:end,minutes:mins,source:'zibroTest'});t.inTankCycle=true;
+save();zRender();$('hwStopNote').value='';$('hwNote').value='';hwStoppedAt=null;hwUpdate();hw56StartPrep();hw56ClearOptionalFields();alert('Test beëindigd. Brandtijd: '+Math.floor(mins/60)+' u '+mins%60+' min.')}
 $('hwFinishNoReading').onclick=()=>hwFinish(false);
 $('hwFinishWithReading').onclick=()=>hwFinish(true);
 // Laat de laatst ingevulde temperaturen staan voor volgende metingen.
 hwUpdate();
 hw56RenderVents();
-setTimeout(()=>hw56SyncWeather(false),1000);
+
 zRender();
 refreshSplitPreview();boundPhaseHours();render();calculate();$('comparison').classList.add('fresh');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script><script id="hw114KmiObservations">
@@ -2821,12 +2733,13 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
   if(diepenbeek)return diepenbeek;
   // Nooit een modelwaarde voorstellen als een KMI-meting. Dit is een transparante noodoplossing.
   const forecast=new URL('https://api.open-meteo.com/v1/forecast');
-  forecast.search=new URLSearchParams({latitude:'50.8074',longitude:'4.9378',current:'temperature_2m',timezone:'Europe/Brussels',forecast_days:'1'});
+  forecast.search=new URLSearchParams({...HW_TIENEN_WEATHER_LOCATION,current:'temperature_2m',timezone:'GMT',timeformat:'unixtime',forecast_days:'1'});
   const data=await getJSON(forecast,5500);
   const raw=data?.current?.temperature_2m;
   const value=raw===null||raw===undefined?NaN:Number(raw);
-  if(!Number.isFinite(value)||value < -45||value > 50)throw new Error('Ook Open-Meteo levert geen geldige temperatuur');
-  return {temperature:Math.round(value*10)/10,observedAt:new Date().toISOString(),station:'Tienen',stationCode:null,source:'Open-Meteo',estimated:true};
+  const observed=typeof data?.current?.time==='number'?data.current.time*1000:NaN;
+  if(!Number.isFinite(value)||value < -45||value > 50||!Number.isFinite(observed)||observed>now+5*60000||observed<now-60*60000)throw new Error('Ook Open-Meteo levert geen geldige actuele temperatuur');
+  return {temperature:Math.round(value*10)/10,observedAt:new Date(observed).toISOString(),station:'Tienen',stationCode:null,source:'Open-Meteo',estimated:true};
 };
 </script><script>
 /* HeatWise v1.9.30: Statbel-petroleum C en GasRadar-weergave. Bestaande metingen ongewijzigd. */
@@ -2883,7 +2796,7 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
    if(automatic&&db.settings.currentOutsideSource==='handmatig'&&db.settings.currentOutsideDate===belgiumToday())return;
    // Waarnemingen kunnen vertraagd binnenkomen; val niet terug naar een ouder meetpunt.
    const old=Date.parse(db.settings.currentOutsideObservedAt||'');
-   if(!observation.estimated&&db.settings.currentOutsideSource==='KMI'&&Number.isFinite(old)&&Date.parse(observation.observedAt)<old){if(topStatus)topStatus.textContent='✓ Laatst bekende KMI-meting behouden';return;}
+   if(db.settings.currentOutsideSource===(observation.estimated?'Open-Meteo':'KMI')&&Number.isFinite(old)&&Date.parse(observation.observedAt)<old){if(topStatus)topStatus.textContent='Laatst bekende buitentemperatuur behouden';return;}
    weather=observation.temperature;
    el('srcWeather').textContent=weather.toLocaleString('nl-BE',{maximumFractionDigits:1})+' °C';
    hwApplySharedOutside(weather,observation.estimated?'Open-Meteo':'KMI',observation);
@@ -2893,7 +2806,7 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
    if(requestId!==hw114WeatherRequest)return;
    weather=null;
    if(!automatic){el('srcWeather').textContent='Niet beschikbaar';el('srcWeatherInfo').textContent='Automatisch ophalen niet beschikbaar. Vul de temperatuur indien nodig zelf in.';}
-   if(topStatus)topStatus.textContent='⚠️ Geen actuele stationsmeting. Gebruik zo nodig ✎.';
+   if(topStatus)topStatus.textContent='⚠️ Geen actuele stationsmeting. Gebruik zo nodig ✎.';if(hwCurrentOutsideValue()===null)el('hwTopOutside').value='—';
   }finally{if(requestId===hw114WeatherRequest&&topButton)topButton.disabled=false;}
  }
  // Ophalen op Vandaag en bij terugkeer in de app, maximaal eens per 15 min.
@@ -2918,8 +2831,8 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
    };
    const fromText=value=>{
      if(typeof value!=='string')return null;
-     const match=value.match(/(?:duurder dan|more expensive than|higher than|goedkoper dan|cheaper than)\s*(\d{1,3}(?:[.,]\d+)?)\s*%/i);
-     if(match){const p=Number(match[1].replace(',','.'));if(p>=0&&p<=100)return p;}
+     const match=value.match(/(duurder dan|more expensive than|higher than|goedkoper dan|cheaper than)\s*(\d{1,3}(?:[.,]\d+)?)\s*%/i);
+     if(match){const p=Number(match[2].replace(',','.'));if(p>=0&&p<=100)return /goedkoper|cheaper/i.test(match[1])?100-p:p;}
      // Bijvoorbeeld de openbare datatabel: "699/29 van 730".
      const counts=value.match(/(\d{1,4})\s*\/\s*(\d{1,4})\s*(?:van|of|out of)\s*(\d{2,4})/i);
      if(counts){const cheaper=Number(counts[1]),total=Number(counts[3]);if(total>=100&&cheaper>=0&&cheaper<=total)return 100*cheaper/total;}
@@ -2992,13 +2905,13 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
    try{
      const j=await fetchTimed('https://gasradar.be/api/now',10);
      const price=Number(j?.price?.centPerKwh),date=isoDate(j?.price?.todayDate);
-     if(!Number.isFinite(price)||price<=0||price>100||!date||date>belgiumToday())throw new Error('Ongeldige of toekomstige gasdag');
+     if(!Number.isFinite(price)||price<=0||price>100||!hwValidDate(date)||date>belgiumToday())throw new Error('Ongeldige of toekomstige gasdag');
      const current=belgiumToday();gasRadar={price,date};renderGasBarometer(j?.price?.verdict?.headline,date,j?.price?.insights?.long);
      el('srcGasAutoStatus').textContent=date<current?'Bronprijs van een eerdere gasdag; controleer de datum hierboven.':'Automatisch opgehaald · actuele gasdag.';
      el('useGasRadar').disabled=false;
      // Alleen automatisch overnemen wanneer dezelfde gasdag actief is, nooit een oudere prijs stilzwijgend overschrijven.
      el('srcGas').innerHTML='<span class="hw-price-line">'+gas2(price)+' ct/kWh</span><span class="hw-date-line">(GasRadar · '+hwDateText(date)+')</span>';
-     if(date===current){try{const k='heatwise-v1',d=JSON.parse(localStorage.getItem(k)||'{}');d.settings=d.settings||{};d.settings.gasRadarDate=date;localStorage.setItem(k,JSON.stringify(d));if(typeof db!=='undefined')db.settings.gasRadarDate=date;}catch(err){}el('spot').value=gas2(price);el('spot').dispatchEvent(new Event('input',{bubbles:true}));db.settings.spot=price;localStorage.setItem('heatwise-v1',JSON.stringify(db));}
+     if(date===current){db.settings.gasRadarDate=date;el('spot').value=gas2(price);el('spot').dispatchEvent(new Event('input',{bubbles:true}));db.settings.spot=price;hwPersist();}
    }catch(err){renderGasBarometer(null,null);el('srcGasAutoStatus').textContent='Automatisch ophalen niet mogelijk. Handmatige GasRadar-invoer blijft beschikbaar; je bestaande prijs is niet gewijzigd.';}
  }
  async function loadPetrol(){
@@ -3013,7 +2926,8 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
    if(!rows.length)throw new Error('Geen gegevens');
    const matches=rows.filter(x=>/lamppetroleum\s*\(type\s*c\)\s*\(aan\s*de\s*pomp\)/i.test(String(x.Product||x.Producten||'')))
      .map(x=>({price:Number(String(x['Prijs incl. BTW']||'').replace(',','.')),date:isoDate(x.Dag||x.Datum)}))
-     .filter(x=>Number.isFinite(x.price)&&x.price>.1&&x.price<10&&x.date);
+     .filter(x=>Number.isFinite(x.price)&&x.price>.1&&x.price<10&&hwValidDate(x.date));
+   const pricesByDate=new Map();for(const entry of matches){if(pricesByDate.has(entry.date)&&Math.abs(pricesByDate.get(entry.date)-entry.price)>.00001)throw Error('Tegenstrijdige officiële prijzen op dezelfde datum');pricesByDate.set(entry.date,entry.price);}
    const today=belgiumToday();const effective=matches.filter(x=>x.date<=today).sort((a,b)=>b.date.localeCompare(a.date))[0];
    const next=matches.filter(x=>x.date>today).sort((a,b)=>a.date.localeCompare(b.date))[0];
    if(effective){officialPetrol=effective;el('srcOfficialPetrol').innerHTML='<span class="hw-price-line">€ '+money2(effective.price)+'/L</span><span class="hw-date-line">Geldig vanaf '+hwDateText(effective.date)+'</span>';el('useOfficialPetrol').disabled=false;applyPetroleum(effective.price,'officiële maximumprijs, '+hwDateText(effective.date),effective.date,true);}
@@ -3041,6 +2955,9 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
  function applyPetroleum(price,source,effectiveDate,silent=false){
   const target=el('currentPetrolPrice')||el('petrolCurrent')||el('currentPrice');
   if(!target){alert('Geen veilig petroleumprijsveld gevonden.');return}
+  if(effectiveDate&&!hwValidDate(isoDate(effectiveDate))){alert('Vul een geldige prijsdatum in.');return;}
+  if(!Number.isFinite(price)||price<=0||price>=20){alert('Vul een geldige petroleumprijs in.');return;}
+  if(silent&&hwValidDate(db.settings.petrolPriceEffectiveDate)&&(isoDate(effectiveDate)<db.settings.petrolPriceEffectiveDate||(db.settings.petrolPriceSource==='handmatig'&&isoDate(effectiveDate)===db.settings.petrolPriceEffectiveDate)))return;
   if(effectiveDate&&isoDate(effectiveDate)>belgiumToday()){alert('Deze petroleumprijs gaat pas in op '+hwDateText(effectiveDate)+'. De huidige prijs blijft behouden.');return}
   const rounded=Math.round((Number(price)+Number.EPSILON)*100)/100;
   target.value=money2(rounded);
@@ -3049,7 +2966,7 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
   if(source.startsWith('officiële'))db.settings.petrolOfficialExactPrice=Number(price);
   // Keep the fetched official price in persistent settings, separately from the user's purchase price.
   db.settings.currentPetrolPrice=rounded;
-  localStorage.setItem('heatwise-v1',JSON.stringify(db));
+  hwPersist();
   target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
   el('srcPetrolInput').value=money2(rounded);
   el('srcPetrol').textContent='Huidige prijs in HeatWise: € '+money2(rounded)+'/L ('+source+')';
@@ -3061,7 +2978,7 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
  });
  el('applyPetrol').addEventListener('click',()=>{
   const raw=el('srcPetrolInput').value.trim().replace(',','.');const n=Number(raw);
-  if(!raw||!Number.isFinite(n)||n<0)return alert('Vul een geldige petroleumprijs in.');
+  if(!raw||!Number.isFinite(n)||n<=0||n>=20)return alert('Vul een geldige petroleumprijs in.');
   applyPetroleum(n,'handmatig',el('srcPetrolDate').value||belgiumToday());
  });
   // GasRadar proberen te laden zodra HeatWise start; handmatige invoer blijft steeds mogelijk.
@@ -3116,7 +3033,7 @@ window.hw114FetchKmi = async function(timeoutMs=8000){
  const format=v=>v==null?'—':Number(v).toLocaleString('nl-BE',{maximumFractionDigits:2})+' °C';
  const localDate=iso=>hwDateText(String(iso||'').slice(0,16));
  let filledKey='';
- const saveDb=()=>{localStorage.setItem(KEY,JSON.stringify(db));render();draw();};
+ const saveDb=()=>{hwPersist();render();draw();};
  const prefill=t=>{if(!t?.measurements?.length)return;const m=t.measurements.at(-1),key=t.id+':'+m.when;if(filledKey===key)return;for(const [id,k] of [['bellOutside','outside'],['bellLiving','living'],['bellKitchen','kitchen']])el(id).value=m[k]==null?'':hwTempDisplay(m[k]);el('bellBurners').value=String(m.burners||'1');el('bellNote').value='';filledKey=key;};
  function draw(){
   const t=active();el('bellStart').classList.toggle('hidden',!!t);el('bellActive').classList.toggle('hidden',!t);
@@ -3145,7 +3062,7 @@ if(t)prefill(t);
  return {id:'bm-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),when,living,outside,kitchen,burners:Number(el('bellBurners').value),note:el('bellNote').value.trim()};
 }
 el('bellStart').onclick=()=>{
- if(active())return;const start=now(),m=readBellMeasurement(start);if(!m)return;
+ if(active()||hwLiveMixedSegments('bellfires').length)return alert('Er loopt al een Bellfires-test of Bellfires-brandfase.');const start=now(),m=readBellMeasurement(start);if(!m)return;
  const t={id:'bell-'+Date.now(),start,status:'active',measurements:[m],gasM3:null,gasPrice:gasPrice(),gasKwh:num('gasKwh')};
  if(el('hw68BVent')?.checked){t.ventilatedBeforeStart=true;t.ventilationMinutes=30;m.ventilatedBeforeStart=true;db.hwVentilation=db.hwVentilation||[];const begin=new Date(new Date(start).getTime()-30*60000);const local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'T'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');db.hwVentilation.push({id:'bell-vent-'+Date.now(),start:local(begin),end:start,durationMinutes:30,testId:t.id,beforeStart:true,heater:'bellfires'});el('hw68BVent').checked=false;}
  db.bellfiresTests.push(t);
@@ -3226,17 +3143,18 @@ el('bellStart').onclick=()=>{
  };
  const gasEstimateM3=t=>t.segments.filter(s=>s.device==='bellfires'&&s.end).reduce((a,s)=>a+(s.minutes/60)*(Number(s.burners)===2?1.2:0.8),0);
  const sumGas=t=>t.gasM3!=null?t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice()):gasEstimateM3(t)*num('gasKwh')*gasPrice();
- const commit=()=>{localStorage.setItem(KEY,JSON.stringify(db));render();zRender();draw()};
+ const commit=()=>{hwPersist();render();zRender();draw()};
+ function canStop(t,device,when){
+   const s=segment(t,device);if(!s)return true;
+   if(!hwValidStamp(when)||mins(s.start,when)<=0){alert('De brandfase moet minstens één geregistreerde minuut duren.');return false;}
+   if(device==='zibro'&&hwRunOverlaps([Date.parse(s.start),Date.parse(when)])){alert('Deze brandfase overlapt een bestaande brandregistratie. Corrigeer eerst de foutieve registratie.');return false;}
+   return true;
+ }
  function safeStop(t,device,when){
    const s=segment(t,device);if(!s)return;
    s.end=when;s.minutes=mins(s.start,when);
-   if(device==='zibro'&&s.minutes>0){
-     const a=new Date(s.start).getTime(),b=new Date(s.end).getTime();
-     const conflict=db.zibroRuns.some(r=>{
-       const x=new Date(r.date+'T'+r.start+':00').getTime();let y=new Date(r.date+'T'+r.end+':00').getTime();if(y<=x)y+=86400000;return Number.isFinite(x)&&a<y&&b>x;
-     });
-     if(!conflict){db.zibroRuns.push({id:s.id,date:s.start.slice(0,10),start:s.start.slice(11,16),end:s.end.slice(11,16),minutes:s.minutes,source:'mixedTest',mixedTestId:t.id});s.counted=true;}
-     else{s.counted=false;t.warning='Een Zibro-segment overlapt reeds geregistreerde branduren en is niet dubbel in de totalen opgenomen.';}
+   if(device==='zibro'){
+     db.zibroRuns.push({id:s.id,date:s.start.slice(0,10),start:s.start.slice(11,16),end:s.end.slice(11,16),startAt:s.start,endAt:s.end,minutes:s.minutes,source:'mixedTest',mixedTestId:t.id});s.counted=true;
    }
  }
  function draw(){
@@ -3284,8 +3202,8 @@ el('bellStart').onclick=()=>{
  };
  function toggleDevice(device){
    const t=active();if(!t)return;const when=now();
-   if(segment(t,device))safeStop(t,device,when);
-   else t.segments.push({id:'seg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),device,start:when,end:null,burners:device==='bellfires'?Number(E('hwMixBurners').value):null});
+   if(segment(t,device)){if(!canStop(t,device,when))return;safeStop(t,device,when);}
+   else {if(device==='zibro'&&hwCurrent()||device==='bellfires'&&db.bellfiresTests.some(x=>x.status==='active'))return alert('Dit toestel wordt al in een afzonderlijke test geregistreerd.');t.segments.push({id:'seg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),device,start:when,end:null,burners:device==='bellfires'?Number(E('hwMixBurners').value):null});}
    commit();
  }
  E('hwMixZibroToggle').onclick=()=>toggleDevice('zibro');E('hwMixBellToggle').onclick=()=>toggleDevice('bellfires');
@@ -3297,11 +3215,11 @@ el('bellStart').onclick=()=>{
    const t=active();if(!t)return;
    if(!t.segments.length&&!confirm('Er zijn nog geen brandfasen geregistreerd. De test toch afronden?'))return;
    const when=now(),m=readMixMeasurement(when,true);if(!m)return;
-   safeStop(t,'zibro',when);safeStop(t,'bellfires',when);
+   if(!canStop(t,'zibro',when)||!canStop(t,'bellfires',when))return;safeStop(t,'zibro',when);safeStop(t,'bellfires',when);
    t.measurements.push(m);t.status='finished';t.end=when;t.stopNote='';E('hwMixNote').value='';commit();
    alert('Gemengde test afgerond met eindmeting. P1-gegevens kunnen later worden ingevuld.');
  };
- function removeTest(id){const t=db.mixedTests.find(x=>x.id===id);if(!t)return;if(!confirm('Deze gemengde test verwijderen? Alleen de gekoppelde brandfases en temperatuurmetingen verdwijnen; andere tests en tankgegevens blijven behouden.'))return;db.mixedTests=db.mixedTests.filter(x=>x.id!==id);db.zibroRuns=db.zibroRuns.filter(r=>!(r.source==='mixedTest'&&r.mixedTestId===id));commit()}
+ function removeTest(id){const t=db.mixedTests.find(x=>x.id===id);if(!t)return;const removed=db.zibroRuns.filter(r=>r.source==='mixedTest'&&r.mixedTestId===id),plan=hwPlanRunDeletion(removed);if(!confirm('Deze gemengde test verwijderen? Gekoppelde brandfases en temperatuurmetingen verdwijnen.'+(plan.length?' Alleen als de brandtijd niet werkelijk plaatsvond. Betrouwbare tankberekeningen worden opnieuw afgeleid.':'')))return;try{hwCheckStorage();localStorage.setItem('heatwise-recovery-before-delete',JSON.stringify(db));}catch(e){return alert('Veiligheidskopie mislukt; niets verwijderd.');}db.mixedTests=db.mixedTests.filter(x=>x.id!==id);db.zibroRuns=db.zibroRuns.filter(r=>!removed.includes(r));hwApplyRunDeletion(plan);commit()}
  E('hwMixedDiscard').onclick=()=>{const t=active();if(t)removeTest(t.id)};
  E('hwMixedSaved').addEventListener('click',e=>{
    const m=e.target.closest('[data-mix-measure]');if(m){const t=db.mixedTests.find(x=>x.id===m.dataset.mixParent),i=Number(m.dataset.mixMeasure);if(!t||!t.measurements[i])return;if(!confirm('Alleen deze temperatuurmeting en haar opmerking verwijderen? Branduren blijven behouden.'))return;t.measurements.splice(i,1);lastFill='';commit();return;}
@@ -3384,7 +3302,7 @@ el('bellStart').onclick=()=>{
  const fields={tariff:id('hwFlinqTariff'),length:id('hwFlinqLength'),width:id('hwFlinqWidth'),height:id('hwFlinqHeight')};
  for(const k of settingsKey)fields[k].value=dec(setting[k]);
  id('hwFlinqMinutes').value=String(setting.minutes);
- function save(){db.settings.flinq={...setting};localStorage.setItem(KEY,JSON.stringify(db));}
+ function save(){db.settings.flinq={...setting};hwPersist();}
  function draw(){
   document.querySelectorAll('[data-flinq-power]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.flinqPower)===setting.power)));
   id('hwFlinqMinutesDisplay').textContent=setting.minutes+' minuten';
@@ -3420,22 +3338,20 @@ el('bellStart').onclick=()=>{
 /* HeatWise v1.9.129: official price change points evenly spaced, with actual dates shown. */
 (function(){
  const $=id=>document.getElementById(id);
- const from='2026-08-01';
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const number=v=>{const n=Number(String(v??'').trim().replace(',','.'));return Number.isFinite(n)?n:NaN};
  const euros=n=>'€ '+Number(n).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
  const human=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d};
- const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))&&Number.isFinite(Date.parse(d+'T12:00:00'))&&new Date(d+'T12:00:00').toISOString().slice(0,10)===d&&d>=from&&d<=today();
+ const validDate=d=>hwValidDate(d)&&d<=today();
  const hasPrice=v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<20;
  const date0=()=>today();
  const history=db.petrolPriceHistory&&typeof db.petrolPriceHistory==='object'?db.petrolPriceHistory:{};
  db.petrolPriceHistory=history;
  history.official=Array.isArray(history.official)?history.official:[];
  history.purchase=Array.isArray(history.purchase)?history.purchase:[];
- // The 1 August purchase is user-confirmed. Only seed it when the stored purchase really still costs €1.20.
- if(!history.purchase.length&&hasPrice(db.settings.petrolPrice)){
-   const p=Number(db.settings.petrolPrice);
-   history.purchase.push({date:Math.abs(p-1.20)<.001?from:date0(),price:p,source:'aankoop'});
+ // Only an explicitly recorded purchase date may create a historical price entry.
+ if(!history.purchase.length&&hasPrice(db.settings.petrolPrice)&&validDate(db.settings.petrolPurchaseDate)){
+   history.purchase.push({date:db.settings.petrolPurchaseDate,price:Number(db.settings.petrolPrice),source:'aankoop'});
  }
  // The official reference may begin ONLY at a date already stored in HeatWise; never invent a historic quote.
  if(!history.official.length&&hasPrice(db.settings.currentPetrolPrice)&&validDate(db.settings.petrolPriceEffectiveDate)){
@@ -3446,15 +3362,15 @@ el('bellStart').onclick=()=>{
  const yearPicker=$('hwPetrolYear'),svg=$('hwPetrolHistorySvg'),info=$('hwPetrolChartInfo'),selection=$('hwPetrolChartPoint');
  if(!purchaseInput||!officialInput||!purchaseDate||!officialDate||!yearPicker||!svg)return;
  const sortRows=rows=>rows.filter(x=>x&&validHistoryDate(x.date)&&hasPrice(x.price)).map(x=>({date:x.date,price:Number(x.price),source:String(x.source||'')})).sort((a,b)=>a.date.localeCompare(b.date));
- const validHistoryDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))&&d>=from&&Number.isFinite(Date.parse(d+'T12:00:00'));
- const write=()=>localStorage.setItem('heatwise-v1',JSON.stringify(db));
+ const validHistoryDate=d=>validDate(d);
+ const write=()=>hwPersist();
  function normalize(arr){
    const byDate=new Map();for(const v of sortRows(arr))byDate.set(v.date,v);
    return Array.from(byDate.values()).sort((a,b)=>a.date.localeCompare(b.date));
  }
  history.purchase=normalize(history.purchase);history.official=normalize(history.official);
  const last=(kind)=>history[kind].length?history[kind][history[kind].length-1]:null;
- purchaseDate.value=last('purchase')?.date||from;
+ purchaseDate.value=last('purchase')?.date||'';
  officialDate.value=last('official')?.date||today();
  let editPurchaseDate=false,editOfficialDate=false;
  purchaseDate.addEventListener('input',()=>{editPurchaseDate=true});
@@ -3464,13 +3380,10 @@ el('bellStart').onclick=()=>{
  function record(kind,raw,date,source){
    const value=number(raw);
    if(!hasPrice(value)){alert('Vul een geldige petroleumprijs in.');return false}
-   if(!validDate(date)){alert('Kies een geldige datum vanaf 1 augustus 2026, niet in de toekomst.');return false}
+   if(!validDate(date)){alert('Kies een geldige datum, niet in de toekomst.');return false}
    const series=history[kind];const rounded=Math.round((value+Number.EPSILON)*100)/100;
    const sameDay=series.find(r=>r.date===date);
    if(sameDay&&Math.abs(sameDay.price-rounded)<.000001)return false;
-   if(kind==='purchase'&&series.length===1&&Math.abs(series[0].price-rounded)<.000001){
-     series[0].date=date;db.settings.petrolPurchaseDate=date;history.purchase=normalize(series);write();draw();return true;
-   }
    const preceding=series.filter(r=>r.date<=date).at(-1);
    if(!sameDay&&preceding&&Math.abs(preceding.price-rounded)<.000001)return false;
    const entry={date,price:rounded,source};
@@ -3526,12 +3439,12 @@ el('bellStart').onclick=()=>{
  }
  function draw(){
    const all=[...history.purchase,...history.official];
-   const years=new Set([2026,Number(today().slice(0,4)),...all.map(r=>Number(r.date.slice(0,4)))]);
+   const years=new Set([Number(today().slice(0,4)),...all.map(r=>Number(r.date.slice(0,4)))]);
    const existing=yearPicker.value||String(today().slice(0,4));
-   const sortedYears=[...years].filter(y=>y>=2026&&y<=2100).sort((a,b)=>b-a);
+   const sortedYears=[...years].filter(y=>y>=1900&&y<=Number(today().slice(0,4))).sort((a,b)=>b-a);
    yearPicker.innerHTML=sortedYears.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
    yearPicker.value=sortedYears.includes(Number(existing))?existing:String(sortedYears[0]);
-   const yr=Number(yearPicker.value),start=yr===2026?from:yr+'-01-01',fullEnd=yr+'-12-31';
+   const yr=Number(yearPicker.value),start=yr+'-01-01',fullEnd=yr+'-12-31';
    const end=today()<fullEnd?today():fullEnd;
    const officialSeries=history.official.filter(r=>r.date>=start&&r.date<=end);
    const prior=history.official.filter(r=>r.date<start).at(-1);
@@ -3665,7 +3578,7 @@ const prettyDate=iso=>{const k=String(iso??'').slice(0,10).split('-');return k.l
 const period=m=>Math.floor(m/60)+' u '+String(Math.round(m)%60).padStart(2,'0')+' min';
 const localDay=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dateTime=ts=>{const d=new Date(ts);return localDay(ts)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');};
-const parsed=v=>{if(v==null||v==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;};
+const parsed=v=>{const n=hwNumber(v);return Number.isFinite(n)?n:null;};
 const monthName=k=>{const [y,m]=k.split('-').map(Number);return new Intl.DateTimeFormat('nl-BE',{month:'long',year:'numeric'}).format(new Date(y,m-1,1));};
 const div=(id,title,html)=>{const c=document.createElement('div');c.className='hw57-card';c.id=id;c.innerHTML='<h2>'+title+'</h2>'+(html||'');return c;};
 const wrap=document.createElement('div');wrap.className='hw57-section-holder';
@@ -3691,8 +3604,6 @@ if(saved)archive.querySelector('#hw57ArchiveSlot').appendChild(saved);
 // De lege oude resultatenkaart heeft geen functie meer op Zibro.
 const duplicateResults=Z.querySelector('.hw-results-card');if(duplicateResults)duplicateResults.style.display='none';
 const oldSavedCard=O.querySelector('.card:has(#hwSavedTests)');if(oldSavedCard)oldSavedCard.classList.add('hw57-legacy-hide');
-// Het oude veel te lange analyseblok blijft achter de schermen bestaan voor de bestaande weerdata- en analysemotor.
-el('hw56WinterCard')?.classList.add('hw57-legacy-hide');
 const ventCard=el('hw56VentCard');ventCard?.classList.add('hw57-legacy-hide');
 const oldArchive=el('hwArchive');oldArchive?.classList.add('hw57-legacy-hide');
 // Op het tabblad Overzicht: vergelijking, oude brandtesten, gemengde functie en beheer.
@@ -3815,8 +3726,8 @@ function syncTest(){
  const currentSet=live?hw111LastSet(t):null;
  const setDisplay=el('hw129SetCurrent');if(setDisplay)setDisplay.textContent=currentSet===null?'—':hw56N(currentSet,0)+'°C';
  if(!live){el('hw129SetBox')?.classList.add('hw57-hidden');hw130VentHide();}
- if(!live){matchRadios();syncStartHint();hw111SyncOfficeChoices();previousActiveKey=null;if(!outside.value&&db.settings?.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside)))outside.value=nf(Number(db.settings.currentOutside),1);}
- else{const last=(t.measurements||[]).at(-1);const key=t.id+':'+(last?.id||'');if(previousActiveKey!==key){outside.value=last?.outside!=null?nf(Number(last.outside),1):(db.settings?.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside))?nf(Number(db.settings.currentOutside),1):'');el('hw57OutsideStatus').textContent='';previousActiveKey=key;}hw110UpdateVentButtons();}
+ if(!live){matchRadios();syncStartHint();hw111SyncOfficeChoices();previousActiveKey=null;if(!outside.value&&hwCurrentOutsideValue()!==null)outside.value=nf(Number(db.settings.currentOutside),1);}
+ else{const last=(t.measurements||[]).at(-1);const key=t.id+':'+(last?.id||'');if(previousActiveKey!==key){outside.value=last?.outside!=null?nf(Number(last.outside),1):(hwCurrentOutsideValue()!==null?nf(Number(db.settings.currentOutside),1):'');el('hw57OutsideStatus').textContent='';previousActiveKey=key;}hw110UpdateVentButtons();}
 }
 el('hw57TestStatus')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-hw68-zdel]');if(!btn)return;
@@ -4003,8 +3914,7 @@ el('hw57FetchOutside')?.addEventListener('click',async()=>{const btn=el('hw57Fet
 
 // Maandelijks verbruik: alleen bestaande geregistreerde brandbeurten, exact één keer per run.
 function zSegments(){return hw135RawSegments().map(s=>({...s,source:'registered'}));}
-function gRows(){const out=[];const list=[...(db.bellfiresTests||[]),...(db.mixedTests||[]),...(db.tests||[]),...(db.sessions||[])];for(const t of list){const when=t.start||t.when||t.date;if(!when)continue;const date=String(when).slice(0,10),m3=parsed(t.gasM3),gasKwh=parsed(t.gasKwh)||parsed(el('gasKwh')?.value)||10.5,price=t.gasPrice!=null?Number(t.gasPrice):gasPrice();const minutes=t.end&&Date.parse(t.end)>Date.parse(when)?(Date.parse(t.end)-Date.parse(when))/60000:0;
- const validGas=m3!==null&&Number.isFinite(m3)&&m3>=0;const validTariff=Number.isFinite(gasKwh)&&gasKwh>0&&Number.isFinite(price)&&price>=0;out.push({day:date,date:when,gas:validGas?m3:null,cost:validGas&&validTariff?m3*gasKwh*price:null,minutes});}return out;}
+function gRows(){return hwGasHistoryRows();}
 function monthKeys(){const current=localDay(Date.now()).slice(0,7);const keys=new Set([current]);for(let i=0;i<12;i++){const n=new Date();n.setDate(1);n.setMonth(n.getMonth()-i);keys.add(localDay(n.getTime()).slice(0,7));}for(const s of zSegments())keys.add(s.day.slice(0,7));for(const s of gRows())keys.add(s.day.slice(0,7));return [...keys].filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();}
 let chosenMonth=localDay(Date.now()).slice(0,7);
 function monthSelects(){const opts=monthKeys().map(k=>'<option value="'+esc(k)+'">'+esc(monthName(k))+'</option>').join('');for(const id of ['hw57ZMonth','hw57BMonth','hw57OMonth']){const s=el(id);if(s.options.length!==monthKeys().length||!Array.from(s.options).some(x=>x.value===chosenMonth))s.innerHTML=opts;s.value=chosenMonth;}}
@@ -4032,6 +3942,12 @@ function hw59ShowMonth(id,days,table,desc){
 // v1.9.129 – echte ISO-kalenderweken en dagminimum buiten voor de Zibro.
 const hw120WeekNames=['Ma','Di','Wo','Do','Vr','Za','Zo'];
 const hw120DayMinCache=Object.create(null);
+// The daily minimum is a derived model cache, not a user measurement. Reuse only
+// values with verifiable source and matching location, regardless of app version.
+const hw120ValidMinRecord=c=>!!c&&c.location===HW_TIENEN_WEATHER_KEY&&c.source==='Open-Meteo'&&typeof c.checkedAt==='number'&&Number.isFinite(c.checkedAt)&&c.checkedAt<=Date.now()+60000&&(c.min===null||(typeof c.min==='number'&&Number.isFinite(c.min)&&c.min>=-45&&c.min<=55));
+const hw120CachedMin=day=>{const c=hw120DayMinCache[day]||(db.hw120DailyMinimum||{})[day];return hw120ValidMinRecord(c)?c:null;};
+// Discard unverifiable derived cache entries only; the stored observations are not touched.
+if(db.hw120DailyMinimum&&typeof db.hw120DailyMinimum==='object'){const old=db.hw120DailyMinimum;const valid=Object.fromEntries(Object.entries(old).filter(([day,c])=>hwValidDate(day)&&hw120ValidMinRecord(c)));if(Object.keys(valid).length!==Object.keys(old).length){db.hw120DailyMinimum=valid;try{hwPersist();}catch(_){}}}
 const hw120PendingWeather=new Set();
 const hw120WeekPositions={};
 function hw120ISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -4044,7 +3960,7 @@ function hw120Today(){return hw120ISO(new Date());}
 function hw120MinState(day){
  // Vandaag is nog geen volledige kalenderdag; toekomstige dagen ook niet.
  if(day>=hw120Today())return null;
- const rec=hw120DayMinCache[day]||(db.hw120DailyMinimum||{})[day];
+ const rec=hw120CachedMin(day);
  return rec&&Number.isFinite(rec.min)?rec.min:null;
 }
 function hw120MinText(day){const v=hw120MinState(day);return v===null?'—':(nf(v,1)+'°');}
@@ -4053,7 +3969,7 @@ async function hw120FetchDailyMinimum(first,last,refresh){
  if(first>yesterday)return;
  const upper=last<yesterday?last:yesterday;
  const days=[];for(let d=first;d<=upper;d=hw120Plus(d,1))days.push(d);
- const missing=days.filter(d=>{const c=hw120DayMinCache[d]||(db.hw120DailyMinimum||{})[d];return !c||((Date.now()-(c.checkedAt||0))>(c.min===null?6*3600000:14*86400000));});
+ const missing=days.filter(d=>{const c=hw120CachedMin(d);return !c||((Date.now()-(c.checkedAt||0))>(c.min===null?6*3600000:14*86400000));});
  if(!missing.length)return;
  const token=first+':'+upper;if(hw120PendingWeather.has(token))return;
  hw120PendingWeather.add(token);
@@ -4062,21 +3978,21 @@ async function hw120FetchDailyMinimum(first,last,refresh){
  try{
   for(const g of groups){
    const from=g.days[0],to=g.days[g.days.length-1];
-   const url=(g.kind==='archive'?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast')+'?latitude=50.8074&longitude=5.1037&daily=temperature_2m_min&timezone=Europe%2FBrussels&start_date='+from+'&end_date='+to;
+   const url=(g.kind==='archive'?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast')+'?'+new URLSearchParams({...HW_TIENEN_WEATHER_LOCATION,daily:'temperature_2m_min',timezone:'Europe/Brussels',start_date:from,end_date:to});
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
    try{
     const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw Error('Weather '+response.status);
     const data=await response.json(),ts=data?.daily?.time,mins=data?.daily?.temperature_2m_min;
     if(!Array.isArray(ts)||!Array.isArray(mins)||ts.length!==mins.length)throw Error('Geen minima');
-    const available=new Map(ts.map((day,i)=>[day,mins[i]]));
-    for(const d of g.days){const val=available.get(d);const n=val===null||val===undefined?null:Number(val);hw120DayMinCache[d]={min:n!==null&&Number.isFinite(n)?n:null,source:'Open-Meteo',checkedAt:Date.now()};}
-   }catch(e){for(const d of g.days)if(!hw120DayMinCache[d])hw120DayMinCache[d]={min:null,checkedAt:Date.now()};}
+    const available=new Map();for(let i=0;i<ts.length;i++){if(!hwValidDate(ts[i])||available.has(ts[i]))throw Error('Ongeldige of dubbele dagminimumdatum');available.set(ts[i],mins[i]);}
+    for(const d of g.days){const val=available.get(d);const n=typeof val==='number'&&Number.isFinite(val)&&val>=-45&&val<=55?val:null;hw120DayMinCache[d]={min:n,source:'Open-Meteo',location:HW_TIENEN_WEATHER_KEY,checkedAt:Date.now()};}
+   }catch(e){for(const d of g.days){const old=hw120CachedMin(d);hw120DayMinCache[d]={min:old?.min??null,source:'Open-Meteo',location:HW_TIENEN_WEATHER_KEY,checkedAt:Date.now()};}}
    finally{clearTimeout(timeout);}
   }
   db.hw120DailyMinimum=db.hw120DailyMinimum||{};
   Object.assign(db.hw120DailyMinimum,hw120DayMinCache);
-  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
+  try{hwPersist();}catch(e){}
  }finally{hw120PendingWeather.delete(token);if(typeof refresh==='function')refresh();}
 }
 function hw62ShowZMonth(days,table,device='Z'){
@@ -4118,7 +4034,7 @@ function hw62ShowZMonth(days,table,device='Z'){
    const temp=future?'':esc(hw120MinText(d.iso));
    const cost=future?'<span class="hw123-cost-empty" aria-label="Toekomstige dag"></span>':'<b class="hw65-cost hw121-cost">'+euro(d.cost)+'</b>';
    return '<div class="hw65-day"><strong class="hw120-weekday">'+hw120WeekNames[i]+'</strong><small>'+esc(d.day)+'</small><div class="hw65-bar-area">'+bar+'</div><span class="hw120-temp">'+temp+'</span>'+cost+'</div>';
-  }).join('')+'</div><p class="hw120-weather-source">° = laagste buitentemperatuur per dag.</p>';
+  }).join('')+'</div><p class="hw120-weather-source">° = dagminimum (Open-Meteo, model). Grafiek: hele week; totaal: gekozen maand.</p>';
   nav.innerHTML='<button type="button" aria-label="Vorige kalenderweek" '+(active===0?'disabled':'')+'>〈</button><span class="hw65-page">Week '+hw120WeekNum(weekStart)+' · '+hw120Short(weekStart)+' – '+hw120Short(weekEnd)+'</span><button type="button" aria-label="Volgende kalenderweek" '+(active===starts.length-1?'disabled':'')+'>〉</button>';
   const buttons=nav.querySelectorAll('button');buttons[0].onclick=()=>{active=Math.max(0,active-1);hw120WeekPositions[chosenMonth]=active;render()};buttons[1].onclick=()=>{active=Math.min(starts.length-1,active+1);hw120WeekPositions[chosenMonth]=active;render()};
   hw120FetchDailyMinimum(weekStart,weekEnd,()=>{if(graph.isConnected&&starts[active]===weekStart)render()});
@@ -4128,24 +4044,25 @@ function hw62ShowZMonth(days,table,device='Z'){
 }
 
 function monthZ(){
-  const priceInput=parsed(el('petrolPrice')?.value);
-  const unit=Number.isFinite(priceInput)&&priceInput>=0?priceInput:NaN;
-  if(!Number.isFinite(unit)){el('hw57ZBody').textContent='Controleer de petroleumprijs: de kosten kunnen niet betrouwbaar worden berekend.';return 0;}
-  const priced=hw135AllHistoricalCosts(unit).filter(x=>x.day.startsWith(chosenMonth)),daily=new Map();
- for(const s of priced){
-  let x=daily.get(s.day);if(!x){x={day:s.day,minutes:0,cost:0,litres:0,sessions:[]};daily.set(s.day,x);}
-  x.minutes+=s.minutes;x.cost+=s.estimatedCost;x.litres+=s.litres;x.sessions.push(s.start+'–'+s.end);
- }
- const dailyList=[...daily.values()].sort((a,b)=>b.day.localeCompare(a.day));
- const total=priced.reduce((sum,s)=>sum+s.minutes,0);
- const totalCost=priced.reduce((sum,s)=>sum+s.estimatedCost,0);
+ const priceInput=parsed(el('petrolPrice')?.value);
+ const unit=Number.isFinite(priceInput)&&priceInput>=0?priceInput:NaN;
+ if(!Number.isFinite(unit)){el('hw57ZBody').textContent='Controleer de petroleumprijs: de kosten kunnen niet betrouwbaar worden berekend.';return 0;}
+ const allPriced=hw135AllHistoricalCosts(unit),daily=new Map();
+ for(const s of allPriced){let x=daily.get(s.day);if(!x){x={day:s.day,minutes:0,cost:0,litres:0,sessions:[]};daily.set(s.day,x);}x.minutes+=s.minutes;x.cost+=s.estimatedCost;x.litres+=s.litres;}
+ // Tank-boundary splits affect allocation of fuel, not the displayed number of actual runs.
+ for(const s of hw135RawSegments()){const d=daily.get(s.day);if(d)d.sessions.push(s.start+'–'+s.end);}
+ const dailyList=[...daily.values()].filter(d=>d.day.startsWith(chosenMonth)).sort((a,b)=>b.day.localeCompare(a.day));
+ const total=dailyList.reduce((sum,d)=>sum+d.minutes,0),totalCost=dailyList.reduce((sum,d)=>sum+d.cost,0);
  const table=dailyList.length?'<table class="hw57-table"><thead><tr><th>Datum en uur</th><th>Brandduur</th><th>Kosten</th></tr></thead><tbody>'+dailyList.map(r=>'<tr><td><strong>'+prettyDate(r.day)+'</strong><small>'+esc(r.sessions.join(' · '))+'</small></td><td>'+period(r.minutes)+'</td><td>'+euro(r.cost)+'</td></tr>').join('')+'</tbody></table>':'<p class="hw57-note">Geen geregistreerde brandbeurten in deze maand.</p>';
  el('hw57ZBody').innerHTML='<div class="hw57-grid"><div class="hw57-tile"><small>Totaal gebrand</small><strong>'+period(total)+'</strong></div><div class="hw57-tile"><small>Geschatte kosten</small><strong>'+euro(totalCost)+'</strong></div></div>';
- const graphDaily=[...daily.values()].map(d=>({iso:d.day,hours:d.minutes/60,cost:d.cost}));
+ // A real Monday–Sunday week can cross a month boundary. The monthly total must not.
+ const first=chosenMonth+'-01',last=chosenMonth+'-'+String(new Date(Number(chosenMonth.slice(0,4)),Number(chosenMonth.slice(5,7)),0).getDate()).padStart(2,'0');
+ const graphStart=hw120Monday(first),graphEnd=hw120Plus(hw120Monday(last),6);
+ const graphDaily=[...daily.values()].filter(d=>d.day>=graphStart&&d.day<=graphEnd).map(d=>({iso:d.day,hours:d.minutes/60,cost:d.cost}));
  hw62ShowZMonth(graphDaily,table);
  return totalCost;
 }
-function monthB(){const rec=gRows().filter(x=>x.day.startsWith(chosenMonth)),real=rec.filter(x=>x.gas!==null),total=real.reduce((n,x)=>n+x.cost,0);const days=new Map();for(const r of rec){if(!days.has(r.day))days.set(r.day,{cost:0,m3:0,minutes:0,readings:0,pending:0});const d=days.get(r.day);d.minutes+=r.minutes||0;if(r.cost!==null){d.cost+=r.cost;d.m3+=r.gas;d.readings++;}else d.pending++;}
+function monthB(){const rec=gRows().filter(x=>x.day.startsWith(chosenMonth)),real=rec.filter(x=>x.gas!==null),total=real.reduce((n,x)=>n+(x.cost??0),0);const days=new Map();for(const r of rec){if(!days.has(r.day))days.set(r.day,{cost:0,m3:0,minutes:0,readings:0,pending:0});const d=days.get(r.day);d.minutes+=r.minutes||0;if(r.cost!==null){d.cost+=r.cost;d.m3+=r.gas;d.readings++;}else d.pending++;}
  const arr=[...days].sort((a,b)=>b[0].localeCompare(a[0]));const table=arr.length?'<table class="hw57-table"><thead><tr><th>Datum</th><th>Gas</th><th>Kosten</th></tr></thead><tbody>'+arr.map(([day,r])=>'<tr><td><strong>'+prettyDate(day)+'</strong><small>'+(r.pending?r.pending+' test(s) zonder P1-verbruik':'')+'</small></td><td>'+(r.readings?nf(r.m3,3)+' m³':'—')+'</td><td>'+(r.readings?euro(r.cost):'Niet gemeten')+'</td></tr>').join('')+'</tbody></table>':'<p class="hw57-note">Voor deze maand zijn geen Bellfires-gasmetingen geregistreerd.</p>';
  el('hw57BBody').innerHTML='<div class="hw57-grid"><div class="hw57-tile"><small>Gemeten gas</small><strong>'+nf(real.reduce((n,r)=>n+r.gas,0),3)+' m³</strong></div><div class="hw57-tile"><small>Geregistreerde gaskosten</small><strong>'+euro(total)+'</strong></div></div><p class="hw57-note">Geregistreerde brandduur: '+period(arr.reduce((n,[,r])=>n+r.minutes,0))+'</p><h3>Mijn verbruik per dag</h3>';
  if(!arr.length){el('hw57BBody').insertAdjacentHTML('beforeend','<p class="hw57-note">Nog geen Bellfires-verbruik geregistreerd voor deze maand.</p>');}else{hw62ShowZMonth(arr.slice().reverse().map(([day,r])=>({day:day.slice(8)+'/'+day.slice(5,7),hours:r.minutes/60,cost:r.readings?r.cost:null})),table,'B');}
@@ -4161,94 +4078,6 @@ function lastTest(id,tests,device){const out=el(id);if(!out)return;const complet
  const changes=measures.filter(m=>m.setChanged).length;
  out.innerHTML='<p class="hw57-note">'+prettyDate(completed.start)+' · '+String(completed.start||'').slice(11,16)+' – '+String(completed.end||'').slice(11,16)+'</p>'+summary+(device==='Zibro'&&changes?'<p class="hw57-note">'+changes+' wijziging(en) van de Zibro-instelling geregistreerd.</p>':'')+(device==='Bellfires'&&completed.gasM3==null?'<p class="hw57-note">Het P1-verbruik van deze test is nog niet ingevuld.</p>':'');
 }
-function chartSVG(data,maxVal=4){const top=32,base=205,plot=153,left=33,width=302,step=width/6,col=30;const max=Math.max(maxVal,Math.ceil(Math.max(0,...data.map(x=>x?.value||0))*1.12));
- let s='<svg class="hw57-chart" viewBox="0 0 340 248" role="img" aria-label="Balkjesgrafiek met de opwarming in graden Celsius per uur van Zibro SET 20 tot 25 graden">';
- for(let tick=0;tick<=max;tick++){const y=base-tick/max*plot;s+='<line x1="33" x2="337" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="currentColor" stroke-opacity="'+(tick===0?'.45':'.12')+'"/><text x="27" y="'+(y+4).toFixed(1)+'" font-size="11" fill="currentColor" text-anchor="end" opacity=".65">'+tick+'</text>';}
- for(let i=0;i<6;i++){const d=data[i],x=left+step*i+step/2;
- if(d&&Number.isFinite(d.value)&&d.value>0){const h=d.value/max*plot,y=base-h,fast=d.fast===true,color=fast?'#df7d1e':'#5388bc';s+='<rect x="'+(x-col/2).toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+col+'" height="'+h.toFixed(2)+'" rx="4" fill="'+color+'"/><text x="'+x.toFixed(1)+'" y="'+(y-8).toFixed(1)+'" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">+'+esc(nf(d.value,1))+'°</text>';}
- s+='<text x="'+x.toFixed(1)+'" y="226" fill="currentColor" font-size="12" text-anchor="middle">'+(20+i)+'°C</text>';
- }
- s+='<text x="184" y="244" fill="currentColor" font-size="10" text-anchor="middle" opacity=".68">Instelling Zibro</text></svg>';return s;
-}
-function heatAnalyze(){const ana=hw56Analyze(),inside=parsed(el('hwLiving')?.value);let out=parsed(el('hwOutside')?.value);
- if(out===null){const latest=(hwCurrent()?.measurements||[]).at(-1),from=latest?.when; if(from&&Date.now()-Date.parse(from)<6*3600000)out=parsed(latest.outside);}
- el('hw57LivingNow').textContent=inside===null?'—':nf(inside,1)+'°C';el('hw57OutsideNow').textContent=out===null?'—':nf(out,1)+'°C';
- const groups=Array.from({length:6},(_,i)=>({set:20+i,ids:new Set(),duration:0,rise:0,value:null}));
- if(inside!==null&&out!==null)for(const r of ana.rows){const idx=Math.round(r.set)-20;
- if(!Number.isInteger(idx)||idx<0||idx>=6||r.set===null||Math.abs(r.set-(20+idx))>0.25)continue;
- if(r.changed||r.vent||r.hrs<0.95||r.hrs>2.5||r.delta<=0||r.outside===null)continue;
- if(Math.abs(r.startTemp-inside)>1.5||Math.abs(r.outside-out)>3)continue;
- const g=groups[idx];g.ids.add(r.test.id);g.duration+=r.hrs;g.rise+=r.delta;}
- for(const g of groups){if(g.duration>0)g.value=g.rise/g.duration;}
- const eligible=groups.filter(g=>g.value!==null&&g.ids.size>=2);const fastest=eligible.length>=2?[...eligible].sort((a,b)=>b.value-a.value)[0]:null;
- const confirmed=fastest&&eligible[1]&&fastest.value>Math.min(...eligible.filter(x=>x!==fastest).map(x=>x.value))+0.15;
- const model=groups.map(g=>({value:g.value,fast:confirmed&&g.set===fastest.set}));
- el('hw57HeatChart').innerHTML=chartSVG(model)+'<p class="hw57-note"><span style="color:#5388bc">■</span> Gemeten opwarming &nbsp; <span style="color:#df7d1e">■</span> Snelste bij voldoende vergelijkbare tests</p>'; 
- let note='';if(inside===null||out===null)note='Vul de huidige woonkamer- en buitentemperatuur in bij je Zibro-test om eerdere vergelijkbare tests te zien.';
- else if(!groups.some(x=>x.value!==null))note='Nog geen bruikbare tests bij ongeveer deze binnen- en buitentemperatuur. De plaatsen blijven leeg tot er metingen zijn.';
- else note='Alleen echt geregistreerde opwarming, omgerekend naar één uur. Voor een eerlijke vergelijking tellen alleen meetperiodes van minstens één uur zonder verluchting of SET-wijziging.';
- el('hw57HeatVerdict').innerHTML='<div class="hw57-result"><span class="hw57-result-icon" style="background:#de791c">⚡</span><div><b class="hw57-orange">Snelste opwarming</b><small>'+(confirmed?'Zibro '+fastest.set+'°C · '+nf(fastest.value,1)+'°C per uur':'Nog niet betrouwbaar vast te stellen')+'</small></div></div><div class="hw57-result"><span class="hw57-result-icon" style="background:#198e56">🍃</span><div><b class="hw57-green">Meest zuinige instelling</b><small>Kan nog niet worden bepaald: er is geen afzonderlijk petroleumverbruik per instelling gemeten.</small></div></div><p class="hw57-note">'+esc(note)+'</p>';
-}
-function coolingChart(points){
- if(!points.length)return '<p class="hw57-note">Nog geen gemeten afkoelingsperiodes beschikbaar.</p>';
- const max=Math.max(1,...points.map(x=>Math.max(0,x.cooling)));
- return '<div class="hw59-bars" role="group" aria-label="Afkoeling per periode">'+points.map((p,i)=>{
- const v=Math.max(0,p.cooling),h=Math.max(2,Math.round(v/max*118));
- return '<div class="hw59-barcol"><span class="hw59-barlabel">−'+nf(v,1)+'°</span><button type="button" class="hw59-bar hw59-cooling-bar" data-cool="'+i+'" style="height:'+h+'px" aria-label="Bekijk afkoeling '+esc(p.label)+'"></button><span class="hw59-barlabel">'+esc(p.label)+'</span></div>';
- }).join('')+'</div><p class="hw59-legend">Tik op een balk voor de duur, datums en buitentemperatuur.</p><div id="hw59CoolingDetail" aria-live="polite"></div>';
-}
-function offlineGaps(){
- const off=(db.hw57OfflineTemps||[]).filter(x=>x.noOtherHeating&&parsed(x.living)!==null).sort((a,b)=>String(a.when).localeCompare(String(b.when)));
- const starts=(db.zibroTests||[]).filter(t=>t.start&&t.measurements?.length).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
- const finished=starts.filter(t=>t.status==='finished'&&t.end);
- const raw=[];
- const create=(start,end,a,b)=>{const hours=(Date.parse(end)-Date.parse(start))/3600000,cooling=a-b;if(!Number.isFinite(hours)||hours<.5||hours>24*35||cooling<0)return;raw.push({start,end,hours,cooling,key:'off-'+start+'--'+end,label:String(end).slice(5,10).replace('-','/'),source:'losse meting'});};
- for(const x of off){
-  const xTime=Date.parse(x.when);
-  const firstBefore=finished.filter(t=>Date.parse(t.end)<xTime).at(-1);
-  const priorOff=off.filter(o=>Date.parse(o.when)<xTime).at(-1);
-  const priorOffValid=priorOff&&(!firstBefore||Date.parse(priorOff.when)>Date.parse(firstBefore.end));
-  const from=priorOffValid?priorOff?.when:firstBefore?.end;
-  const temp=priorOffValid?parsed(priorOff.living):parsed(firstBefore?.measurements?.at(-1)?.living);
-  if(from&&temp!==null){
-   const intervening=starts.some(t=>Date.parse(t.start)>Date.parse(from)&&Date.parse(t.start)<xTime);
-   if(!intervening)create(from,x.when,temp,Number(x.living));
-  }
-  // De meest recente losse meting wordt gekoppeld aan de eerstvolgende start,
-  // mits er geen andere losse meting of Zibro-test tussen ligt.
-  const next=starts.find(t=>Date.parse(t.start)>xTime);
-  if(next&&!off.some(o=>Date.parse(o.when)>xTime&&Date.parse(o.when)<Date.parse(next.start))){
-   const first=next.measurements.slice().sort((a,b)=>String(a.when).localeCompare(String(b.when)))[0];
-   if(first&&parsed(first.living)!==null)create(x.when,next.start,Number(x.living),Number(first.living));
-  }
- }
- return raw;
-}
-let hw57OffWeatherBusy=false;
-async function syncOfflineWeather(force=false){
- if(hw57OffWeatherBusy)return;const gaps=offlineGaps();if(!gaps.length)return;
- const cache=db.hw57WeatherGaps||(db.hw57WeatherGaps={});const selected=(force?gaps.slice(-3):gaps.slice(-6)).filter(g=>force||!cache[g.key]);if(!selected.length)return;
- hw57OffWeatherBusy=true;
- try{for(const g of selected){try{cache[g.key]=await hw56FetchWeatherGap(g);}catch(e){cache[g.key]={status:'error',message:String(e?.message||'weer niet beschikbaar').slice(0,100)};}
- localStorage.setItem(KEY,JSON.stringify(db));v57Render();}}
- finally{hw57OffWeatherBusy=false;}
-}
-function coolingAnalyze(){const ana=hw56Analyze(),cache=db.hwWeatherGaps||{},extraCache=db.hw57WeatherGaps||{};
- const extras=offlineGaps();const isSplit=g=>extras.some(x=>Date.parse(x.start)>Date.parse(g.start)&&Date.parse(x.start)<Date.parse(g.end)||Date.parse(x.end)>Date.parse(g.start)&&Date.parse(x.end)<Date.parse(g.end));
- let gaps=ana.gapInfos.filter(g=>g.cooling!==null&&g.cooling>=0&&g.hours>=.5&&!isSplit(g)).map(g=>({...g,weather:cache[g.key],label:String(g.end).slice(5,10).replace('-','/')}));
- gaps.push(...extras.map(g=>({...g,weather:extraCache[g.key]})));
- gaps.sort((a,b)=>String(b.end).localeCompare(String(a.end)));const sample=gaps.slice(0,6).reverse();
- el('hw57Cooling').innerHTML=coolingChart(sample);
- el('hw57Cooling').querySelectorAll('[data-cool]').forEach(btn=>btn.addEventListener('click',()=>{
-  const g=sample[Number(btn.dataset.cool)];if(!g)return;
-  el('hw59CoolingDetail').innerHTML='<div class="hw59-detail"><strong>'+prettyDate(g.start)+' '+String(g.start).slice(11,16)+' → '+prettyDate(g.end)+' '+String(g.end).slice(11,16)+'</strong><p>Afkoeling: −'+nf(g.cooling,1)+'°C · Duur: '+period(g.hours*60)+'</p><p>'+(g.weather?.status==='ok'?'Buiten gemiddeld '+nf(g.weather.average,1)+'°C':'Historische buitentemperatuur niet beschikbaar')+'</p></div>';
- }));
- let info=hw56RenderWeatherCard(ana);
- if(cache&&Object.keys(cache).length){info+='<details><summary class="hw57-summary">Eerder gecontroleerde periodes</summary>'+ana.gapInfos.slice(-12).reverse().map(g=>{const w=cache[g.key];return '<div class="hw57-row"><strong>'+prettyDate(g.start)+' '+String(g.start).slice(11,16)+' → '+prettyDate(g.end)+' '+String(g.end).slice(11,16)+'</strong><small>'+(w?.status==='ok'?'Gemiddeld '+nf(w.average,1)+'°C, minimum '+nf(w.minimum,1)+'°C, '+w.frostHours+' vorsturen':'Weer niet beschikbaar')+'</small></div>';}).join('')+'</details>';}
- if(extras.length)info+='<details><summary class="hw57-summary">Weer bij losse temperatuurmetingen</summary>'+extras.slice(-10).reverse().map(g=>{const w=extraCache[g.key];return '<div class="hw57-row"><strong>'+prettyDate(g.start)+' → '+prettyDate(g.end)+'</strong><small>'+(w?.status==='ok'?'Gemiddeld '+nf(w.average,1)+'°C · koudste '+nf(w.minimum,1)+'°C · '+w.frostHours+' vorsturen':w?.status==='error'?'Ophalen niet gelukt':'Wordt gecontroleerd')+'</small></div>';}).join('')+'</details>';
- el('hw57WeatherBody').innerHTML=info+'<p class="hw57-note">Bron: Open-Meteo, historische uurgegevens voor Tienen. Dit zijn weergegevens buiten, geen metingen van de woonkamer.</p>';
-}
-el('hw57WeatherReload')?.addEventListener('click',async()=>{await Promise.all([hw56SyncWeather(true),syncOfflineWeather(true)]);v57Render();});
 // v1.9.129: het losse invoerformulier voor de temperatuur met Zibro uit is verwijderd.
 // Bestaande db.hw57OfflineTemps blijven bewaard en bruikbaar voor de afkoelingsanalyse.
 // Bij de oude interface werd de knop "Weergegevens opnieuw controleren" al gebruikt. Alleen de nieuwe plaats is zichtbaar.
@@ -4260,9 +4089,9 @@ function hw62Defaults(){
  if(hw62Dirty)return;
  const tests=[...(db.zibroTests||[])].filter(t=>t.measurements?.length).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  const m=tests.at(-1)?.measurements?.at(-1);
- const values={hw62Now:m?.living,hw62Target:localStorage.getItem('heatwise-winter-target')||21,hw62Set:m?.set,hw62Outside:db.settings?.currentOutside??m?.outside};
- for(const [id,value] of Object.entries(values))if(value!=null&&el(id))el(id).value=value;
- el('hw62Origin').textContent=m?'Woonkamer: laatst geregistreerde meting ('+String(m.when||'').slice(0,16).replace('T',' ')+'), niet noodzakelijk de temperatuur van nu. Je kunt alle waarden aanpassen.':'Vul je actuele waarden in om een voorspelling te bekijken.';
+ const values={hw62Now:m?.living,hw62Target:localStorage.getItem('heatwise-winter-target')||21,hw62Set:m?.set,hw62Outside:hwCurrentOutsideValue()};
+ for(const [id,value] of Object.entries(values))if(el(id))el(id).value=value??'';
+ el('hw62Origin').textContent=m?'Woonkamer: laatste meting '+hwDateText(String(m.when||'').slice(0,16))+' · pas aan indien nodig.':'Vul je actuele temperaturen in.';
 }
 // v1.9.112: uitsluitend de prognosewaarden en het aantal vergelijkbare tests tonen.
 function hw112Forecast(html, comparableTests){
@@ -4276,7 +4105,7 @@ function hw112Forecast(html, comparableTests){
 function hw62Analyze(){
  hw62Defaults();
  const now=parsed(el('hw62Now').value),target=parsed(el('hw62Target').value),set=parsed(el('hw62Set').value),outside=parsed(el('hw62Outside').value),out=el('hw62Forecast');
- if([now,target,set,outside].some(v=>v===null)){out.innerHTML='<p class="hw62-count">Vul de vier temperaturen in.</p>';return;}
+ if(now===null||target===null||now<0||now>45||target<0||target>45){out.innerHTML='<p class="hw62-count">Vul geldige woonkamer- en doeltemperaturen in.</p>';return;}
 
  // If the requested temperature has already been reached, historical evidence
  // and outside-temperature range checks are irrelevant: no heating is required.
@@ -4285,6 +4114,7 @@ function hw62Analyze(){
   return;
  }
 
+ if(set===null||outside===null||set<10||set>35||outside< -45||outside>55){out.innerHTML='<p class="hw62-count">Vul ook de SET en een actuele buitentemperatuur in.</p>';return;}
  const ana=hw56Analyze();
  // De vergelijkingsbasis gebruikt ook langere meetintervallen en beperkte verschillen
  // in de SET-waarde. Wijzigingen tijdens een interval en verluchten blijven uitgesloten.
@@ -4312,33 +4142,22 @@ function hw62Analyze(){
  const covering=warm.filter(r=>r.startTemp<=now+.1&&r.houseEnd>=target-.1);
  const targetSupported=target<=now||unique(covering)>=2;
  const rateRows=target>now?covering:warm;
- const byTest=new Map();for(const r of rateRows){const id=r.test.id;if(!byTest.has(id))byTest.set(id,[]);byTest.get(id).push(r.delta/r.hrs);}
- const testRates=[...byTest.values()].map(a=>a.reduce((x,y)=>x+y,0)/a.length);
- const sufficient=testRates.length>=2;
- const rawAvg=sufficient?testRates.reduce((x,y)=>x+y,0)/testRates.length:null;
- const relativeSpread=sufficient&&rawAvg>0?Math.sqrt(testRates.reduce((sum,v)=>sum+(v-rawAvg)**2,0)/testRates.length)/rawAvg:null;
- const consistent=sufficient&&relativeSpread<=0.35;
- const avg=consistent?rawAvg:null;
+ const targetEvidence=hwForecastRateEvidence(rateRows),testRates=targetEvidence.rates;
+ const sufficient=testRates.length>=2,consistent=targetEvidence.valid,avg=consistent?targetEvidence.avg:null;
  const maxSeen=warm.length?Math.max(...warm.map(r=>r.houseEnd)):null;
  // The one-hour indication has its OWN evidence check; do not reuse the target trajectory's rates.
  // Require at least two independent, uninterrupted observations lasting a full hour.
  const hourRows=warm.filter(r=>r.hrs>=1&&r.hrs<=1.5&&Math.abs(r.startTemp-now)<=.5);
- const hourByTest=new Map();for(const r of hourRows){const id=r.test.id;if(!hourByTest.has(id))hourByTest.set(id,[]);hourByTest.get(id).push(r.delta/r.hrs);}
- const hourRates=[...hourByTest.values()].map(a=>a.reduce((x,y)=>x+y,0)/a.length);
- const hourAvg=hourRates.length>=2?hourRates.reduce((x,y)=>x+y,0)/hourRates.length:null;
- const hourSpread=hourAvg>0?Math.sqrt(hourRates.reduce((sum,v)=>sum+(v-hourAvg)**2,0)/hourRates.length)/hourAvg:null;
+ const hourEvidence=hwForecastRateEvidence(hourRows),hourRates=hourEvidence.rates;
  const hourMax=hourRows.length?Math.max(...hourRows.map(r=>r.houseEnd)):null;
- const hourValid=hourAvg!==null&&hourSpread<=.35&&now+Math.max(...hourRates)<=hourMax+.5;
+ const hourValid=hourEvidence.valid&&now+Math.max(...hourRates)<=hourMax+.5;
  let html='<div class="hw62-metrics"><div><small>Indicatie kamertemperatuur na 1 uur (apart beoordeeld)</small><strong>';
  html+=hourValid?(nf(now+Math.min(...hourRates),1)+'–'+nf(now+Math.max(...hourRates),1)+'°C'):'Nog onvoldoende gegevens';
  html+='</strong></div><div><small>Wanneer wordt mijn woonkamer '+nf(target,1)+'°C?</small><strong>';
  if(target<=now)html+='Al bereikt';
  else if(avg!==null&&target<=maxSeen+.5&&targetSupported){
   // A measured range is more informative than a falsely precise point estimate.
-  const fast=Math.max(...testRates),slow=Math.min(...testRates);
-  const earliest=Math.max(5,Math.floor(((target-now)/fast*60)/5)*5);
-  const latest=Math.ceil(((target-now)/slow*60)/5)*5;
-  html+=(earliest===latest?earliest+' minuten':earliest+'–'+latest+' minuten')+' (gemeten spreiding)';
+  html+=hwForecastTimeText(target-now,testRates);
  }
  else html+='Nog onvoldoende gegevens';
  html+='</strong></div></div>';
@@ -4379,42 +4198,51 @@ function hw62Analyze(){
  out.innerHTML=hw112Forecast(html,unique(similar));
 }
 
+function hwForecastRateEvidence(rows){
+ const byTest=new Map();for(const r of rows){const id=r.test.id;if(!byTest.has(id))byTest.set(id,[]);byTest.get(id).push(r.delta/r.hrs);}
+ const rates=[...byTest.values()].map(a=>a.reduce((x,y)=>x+y,0)/a.length).filter(x=>Number.isFinite(x)&&x>0);
+ const avg=rates.length>=2?rates.reduce((x,y)=>x+y,0)/rates.length:null;
+ const spread=avg!==null?Math.sqrt(rates.reduce((x,v)=>x+(v-avg)**2,0)/rates.length)/avg:null;
+ return {rates,avg,valid:avg!==null&&spread<=.35};
+}
+function hwForecastTimeText(delta,rates){
+ const first=Math.floor(delta/Math.max(...rates)*12)*5,last=Math.ceil(delta/Math.min(...rates)*12)*5;
+ return last<=5?'Maximaal 5 minuten (schatting)':(first===last?first+' minuten':first<5?'Tot '+last+' minuten':first+'–'+last+' minuten')+' (gemeten spreiding)';
+}
 let hw66Dirty=false;
 function hw66Analyze(){
- const tests=(db.bellfiresTests||[]).filter(t=>t.status!=='active'&&Array.isArray(t.measurements)&&t.measurements.length>=2);
- if(!hw66Dirty){const m=tests.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start))).at(-1)?.measurements?.at(-1);if(m){el('hw66Now').value=m.living??'';el('hw66Outside').value=db.settings?.currentOutside??m.outside??'';}}
+ const tests=(db.bellfiresTests||[]).filter(t=>['finished','waiting'].includes(t.status)&&hwValidStamp(t.start)&&hwValidStamp(t.end)&&Array.isArray(t.measurements)&&t.measurements.length>=2);
+ if(!hw66Dirty){const m=tests.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start))).at(-1)?.measurements?.at(-1);el('hw66Now').value=m?.living??'';el('hw66Outside').value=hwCurrentOutsideValue()??'';}
  const now=parsed(el('hw66Now').value),target=parsed(el('hw66Target').value),outside=parsed(el('hw66Outside').value),burners=Number(el('hw66Burners').value),out=el('hw66Forecast');
- if([now,target,outside].some(v=>v===null)){out.innerHTML='<p class="hw62-note">Vul de temperaturen en het aantal branders in.</p>';return;}
- const rates=[];let matched=0,maxSeen=-Infinity;
- for(const t of tests){const ms=t.measurements.slice().filter(m=>parsed(m.living)!==null&&m.when).sort((a,b)=>String(a.when).localeCompare(String(b.when)));const intervals=[];
-  for(let i=1;i<ms.length;i++){const a=ms[i-1],b=ms[i],hrs=(Date.parse(b.when)-Date.parse(a.when))/3600000,delta=Number(b.living)-Number(a.living),ext=parsed(a.outside),br=Number(a.burners||1);
-   if(hrs<.2||hrs>5||delta<.3||delta/hrs>8||br!==burners||Number(b.burners||1)!==br||ext===null||Math.abs(ext-outside)>8||Math.abs(Number(a.living)-now)>5)continue;
-   intervals.push(delta/hrs);maxSeen=Math.max(maxSeen,Number(b.living));matched++;
+ if(now===null||target===null||now<0||now>45||target<0||target>45){out.innerHTML='<p class="hw62-note">Vul geldige woonkamer- en doeltemperaturen in.</p>';return;}
+ if(target<=now){out.innerHTML='<div class="hw62-metrics"><div><small>Temperatuur na 1 uur</small><strong>Niet nodig</strong></div><div><small>Wanneer wordt mijn woonkamer '+nf(target,1)+'°C?</small><strong>Al bereikt</strong></div></div><p class="hw62-count">0 vergelijkbare opwarmtests nodig</p>';return;}
+ if(outside===null||outside< -45||outside>55||![1,2].includes(burners)){out.innerHTML='<p class="hw62-note">Vul de actuele buitentemperatuur en het aantal branders in.</p>';return;}
+ const rows=[];
+ for(const t of tests){const ms=t.measurements.slice().filter(m=>hwValidStamp(m.when)&&parsed(m.living)!==null).sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+  for(let i=1;i<ms.length;i++){
+   const a=ms[i-1],b=ms[i],at=Date.parse(a.when),bt=Date.parse(b.when),hrs=(bt-at)/3600000,x=parsed(a.living),y=parsed(b.living),delta=y-x,ext=parsed(a.outside);
+   if(at<Date.parse(t.start)||bt>Date.parse(t.end)||hrs<.5||hrs>5||delta<1||delta/hrs>8||x<0||x>45||y<0||y>45||parsed(a.burners)!==burners||parsed(b.burners)!==burners||ext===null||ext< -45||ext>55||hw56VentOverlaps(at,bt)||hw56OtherHeatOverlaps(at,bt,'bellfires'))continue;
+   rows.push({test:t,hrs,delta,startTemp:x,houseEnd:y,outside:ext});
   }
-  if(intervals.length)rates.push(intervals.reduce((a,b)=>a+b,0)/intervals.length);
  }
- const enough=rates.length>=2,avg=enough?rates.reduce((a,b)=>a+b,0)/rates.length:null;
- const after=avg===null?null:now+avg;
- let html='<div class="hw62-metrics"><div><small>Verwachte kamertemperatuur na 1 uur</small><strong>'+(after!==null&&after<=maxSeen+.5?nf(after,1)+'°C':'Nog onvoldoende gegevens')+'</strong></div><div><small>Wanneer wordt mijn woonkamer '+nf(target,1)+'°C?</small><strong>';
- if(target<=now)html+='Al bereikt';else if(avg!==null&&target<=maxSeen+.5)html+='± '+Math.round((target-now)/avg*12)*5+' minuten';else html+='Nog onvoldoende gegevens';
- html+='</strong></div></div><p class="hw62-note">'+matched+' vergelijkbare opwarmingsperiodes uit '+rates.length+' onafhankelijke Bellfires-tests met '+burners+' brander(s). '+(enough?'Voorzichtige schatting: omstandigheden kunnen verschillen.':'Voor een voorspelling zijn minstens 2 verschillende vergelijkbare tests met echte opwarming nodig.')+'</p>';
- if(enough&&(after>maxSeen+.5||target>maxSeen+.5))html+='<p class="hw62-note">HeatWise voorspelt niet voorbij het werkelijk gemeten temperatuurbereik.</p>';
- out.innerHTML=html;
+ const observed=rows.map(r=>r.outside),similar=observed.length&&outside>=Math.min(...observed)&&outside<=Math.max(...observed)?rows.filter(r=>Math.abs(r.outside-outside)<=5&&Math.abs(r.startTemp-now)<=2):[];
+ const covering=similar.filter(r=>r.startTemp<=now+.1&&r.houseEnd>=target-.1),targetEvidence=hwForecastRateEvidence(covering);
+ const hourRows=similar.filter(r=>r.hrs>=1&&r.hrs<=1.5&&Math.abs(r.startTemp-now)<=.5),hourEvidence=hwForecastRateEvidence(hourRows);
+ const hourValid=hourEvidence.valid&&now+Math.max(...hourEvidence.rates)<=Math.max(...hourRows.map(r=>r.houseEnd))+.5;
+ out.innerHTML='<div class="hw62-metrics"><div><small>Indicatie kamertemperatuur na 1 uur</small><strong>'+(hourValid?nf(now+Math.min(...hourEvidence.rates),1)+'–'+nf(now+Math.max(...hourEvidence.rates),1)+'°C':'Nog onvoldoende gegevens')+'</strong></div><div><small>Wanneer wordt mijn woonkamer '+nf(target,1)+'°C?</small><strong>'+(targetEvidence.valid?hwForecastTimeText(target-now,targetEvidence.rates):'Nog onvoldoende gegevens')+'</strong></div></div><p class="hw62-count">Vergelijkbare opwarmtests: '+new Set(similar.map(r=>r.test.id)).size+'</p>';
 }
 for(const id of ['hw66Now','hw66Target','hw66Outside','hw66Burners'])el(id)?.addEventListener('input',()=>{hw66Dirty=true;hw66Analyze();});
 for(const id of hw62Inputs)el(id)?.addEventListener('input',()=>{hw62Dirty=true;if(id==='hw62Target')localStorage.setItem('heatwise-winter-target',el(id).value);hw62Analyze();});
-function v57Render(){try{monthSelects();const z=monthZ(),g=monthB();monthCompare(z,g);}catch(e){console.error('HeatWise maandoverzicht:',e);}try{hw62Analyze();hw66Analyze();}catch(e){console.error('HeatWise winteranalyse:',e);el('hw57HeatVerdict').textContent='De analyse kon niet worden geladen. Controleer je opgeslagen gegevens.';}try{lastTest('hw57LastZ',db.zibroTests||[],'Zibro');lastTest('hw57LastB',db.bellfiresTests||[],'Bellfires');syncTest();if(el('hwCompletedAll'))el('hwCompletedAll').open=true;offlineDetails.classList.toggle('hw57-hidden',!!hwCurrent());}catch(e){console.error('HeatWise testweergave:',e);}}
+function v57Render(){try{monthSelects();const z=monthZ(),g=monthB();monthCompare(z,g);}catch(e){console.error('HeatWise maandoverzicht:',e);}try{hw62Analyze();hw66Analyze();}catch(e){console.error('HeatWise winteranalyse:',e);for(const id of ['hw62Forecast','hw66Forecast']){const field=el(id);if(field)field.textContent='De analyse kon niet worden geladen. Controleer je opgeslagen gegevens.';}}try{lastTest('hw57LastZ',db.zibroTests||[],'Zibro');lastTest('hw57LastB',db.bellfiresTests||[],'Bellfires');syncTest();if(el('hwCompletedAll'))el('hwCompletedAll').open=true;}catch(e){console.error('HeatWise testweergave:',e);}}
 const previousRender=render;render=function(...args){const result=previousRender.apply(this,args);v57Render();return result;};
-const previousHWUpdate=hwUpdate;hwUpdate=function(...args){const result=previousHWUpdate.apply(this,args);syncTest();syncOfflineWeather(false);return result;};
-// Zodra de oorspronkelijke weeranalyse opnieuw wordt opgebouwd, krijgt ons overzicht dezelfde gegevens.
-const previousWeatherRender=hw56RenderWinter;hw56RenderWinter=function(...args){const result=previousWeatherRender.apply(this,args);el('hw56WinterCard')?.classList.add('hw57-legacy-hide');return result;};
+const previousHWUpdate=hwUpdate;hwUpdate=function(...args){const result=previousHWUpdate.apply(this,args);syncTest();return result;};
 // De Today-synchronisatie mag niet ongemerkt de buitentemperatuur van een Zibro-test invullen.
 const originalSharedOutside=hwApplySharedOutside;hwApplySharedOutside=function(...args){const previous=outside.value,active=!!hwCurrent();const result=originalSharedOutside.apply(this,args);if(active)outside.value=previous;return result;};
 outside.addEventListener('input',()=>{outside.dataset.hw110Manual='1';});
 // Voor een nieuwe test de actuele buitentemperatuur van Vandaag gebruiken, enkel als die van vandaag is.
-outside.value=db.settings?.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.settings.currentOutside))?nf(Number(db.settings.currentOutside),1):'';
+outside.value=hwCurrentOutsideValue()!==null?nf(Number(db.settings.currentOutside),1):'';
 v57Render();
-setTimeout(()=>syncOfflineWeather(false),2000);
+
 })();
 
 </script><style id="hw62Styles">
