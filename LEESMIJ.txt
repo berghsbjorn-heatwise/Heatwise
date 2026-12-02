@@ -1,11 +1,22 @@
-HeatWise v1.9.136 – eenvoudiger back-ups terugzetten
+HeatWise v1.9.138 — consistentie- en betrouwbaarheidsupdate
 
-Upload index.html en sw.js naar de hoofdmap van je GitHub-repository.
-De bestaande appgegevens op je telefoon worden bij deze update niet vervangen.
+Installeer op GitHub uitsluitend de bestanden index.html en sw.js.
+Maak eerst een veiligheidskopie van je huidige HeatWise-gegevens.
+Het is NIET nodig opnieuw een oude back-up te importeren.
 
-BACK-UP MAKEN: bestaande functie; maakt een gewone .json-back-up.
-BACK-UP TERUGZETTEN: kies rechtstreeks een .json-bestand of een .zip-bestand met een HeatWise-JSON-back-up. ZIP uitpakken is niet meer nodig.
+Verbeteringen sinds de op GitHub aangetroffen v1.9.136:
+- SET/ROOM/buiten-prognose: geen omgekeerde verbruikstrend bij gelijke overige omstandigheden (v1.9.137)
+- Centrale historische kostenberekening (v1.9.137)
+- Dubbele of overlappende Zibro-brandperioden tellen maar eenmaal mee
+- Dag-, maand- en totaaloverzichten gebruiken dezelfde netto brandminuten
+- Gemengde tests rekenen alleen hun eigen overlappende minuten aan
+- Alle ongedekte brandminuten in gemengde tests krijgen dezelfde empirische basisraming
+- Simulatievergelijking en historisch overzicht gebruiken dezelfde basis-L/u
+- Alleen geverifieerde 7-liter tankcycli worden gebruikt als volledige tanks
+- Ongeldige petroleumprijs wordt niet stilzwijgend als € 0 weergegeven
 
-De app controleert het bestand, toont eerst een bevestiging en bewaart een herstelkopie in de browser vóór de vervanging. Een beschadigd bestand wordt geweigerd.
-
-LET OP: het terugzetten van een back-up vervangt de huidige gegevens. Dit is een app-update, geen nieuwe gegevensimport.
+Getest met de opgeschoonde back-up (2 december 2026), syntaxtests,
+modelinvarianten, dubbeltellingen, deelperioden, en browser-start van 4 tabs.
+Niet bewezen: fysieke nauwkeurigheid van prognoses op een nieuwe tank en
+nauwkeurigheid van externe gas- en weerbronnen. Dit zijn schattingen.
+De bestaande gebruikersgegevens worden niet gewijzigd bij installatie.

@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.136: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b3b"><link rel="manifest" href="manifest.webmanifest"><title>HeatWise</title><!-- HeatWise v1.9.138: weekgrafiek;  tankcycluscorrectie, resterende branduren, compacte testresultaten; T1 behouden --><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172b3c;background:#edf3f6}*{box-sizing:border-box}body{margin:0}.app{max-width:700px;margin:auto;min-height:100vh;background:#f8fafc;padding:18px 16px 90px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}h1{margin:0;font-size:28px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64748b}.card{background:white;border:1px solid #e1e8ee;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #19354a0a}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:#172b3c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#156c86;color:white;font-weight:700;cursor:pointer}.btn.alt{background:#e6f0f4;color:#15546c}.btn.danger{background:#fee2e2;color:#9f1239}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;border-top:1px solid #d9e2e9;padding:7px 3px env(safe-area-inset-bottom)}.tabs button{flex:1;max-width:175px;border:0;background:transparent;padding:7px 2px;color:#64748b;font-size:11px}.tabs button.active{color:#0c657d;font-weight:800}.tabs b{display:block;font-size:21px}.hidden{display:none}.result{border-left:4px solid #156c86;background:#f1f8fa;padding:12px;border-radius:9px;margin:10px 0}.price{font-size:23px;font-weight:800}.pill{background:#e3f5ec;color:#12613e;padding:4px 8px;border-radius:30px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.warning{color:#92400e;background:#fffbeb;border-radius:9px;padding:10px;font-size:13px}.history{border-bottom:1px solid #e5e7eb;padding:10px 0}.history:last-child{border:0}p{line-height:1.45}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{font-size:12px;color:#64748b;margin-top:18px}
 
 /* v1.3: compact dashboard */
@@ -1065,7 +1065,7 @@ header small{font-size:12px}
 #register #hw130VentEntry input{width:100%;box-sizing:border-box;margin-bottom:8px}
 #register #hw130VentEntry .hw129-buttons{display:flex;gap:8px}
 #register #hw130VentEntry .hw129-buttons button{flex:1;min-width:0}
-</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.136</span></header>
+</style></head><body><main class="app"><header><div><h1>🔥 HeatWise</h1><small>Stay warm. Spend less.</small></div><span class="pill">Privé • v1.9.137</span></header>
 <section id="today"><div class="dashboard-inputs"><div class="card today-fields hw-today-compact"><h2>🏠 Vandaag</h2>
 <div class="hw-weather-head" id="hwWeatherTop">
  <div class="hw-weather-inline">
@@ -1624,7 +1624,7 @@ function hwCycleMatchesRegisteredRuns(c){
  const stored=Number(c.minutes??Math.round(Number(c.hours)*60));
  return Number.isFinite(stored)&&stored>0&&!usage.overlap&&usage.minutes>0&&Math.abs(usage.minutes-stored)<=2;
 }
-// v1.9.136: the recent fully emptied 7L tank has a documented 5-minute
+// v1.9.137: the recent fully emptied 7L tank has a documented 5-minute
 // difference because a mistaken test was deleted from the restored backup.
 // Derive the effective burn minutes from the surviving real runs. Preserve the
 // original cycle record unchanged, and do not relax validation for other tanks.
@@ -1636,7 +1636,7 @@ function hw135EffectiveCycle(c){
  if(!crossed)return c;
  return {...c,minutes:usage.minutes,hours:usage.minutes/60,rate:7/(usage.minutes/60),hw135UsingCorrectedMinutes:true};
 }
-function hwMeasuredCycles(){return (db.zibroCycles||[]).map(hw135EffectiveCycle).filter(c=>!hwTankCycleIsUncertain(c)&&!hwIsInvalidThirdTank(c)&&c.refilledEarly!==true&&(!Number.isFinite(Number(c.minutes))||Math.abs(Number(c.minutes)-Number(c.hours)*60)<=2)&&c.overlapDetected!==true&&hwActiveRefillCycleVerified(c)&&hwCycleMatchesRegisteredRuns(c)&&Number(c.litres)>0&&Number(c.hours)>0&&Number.isFinite(Number(c.rate))&&Number(c.rate)>0&&Number(c.rate)<5)}
+function hwMeasuredCycles(){return (db.zibroCycles||[]).map(hw135EffectiveCycle).filter(c=>!hwTankCycleIsUncertain(c)&&!hwIsInvalidThirdTank(c)&&c.refilledEarly!==true&&(!Number.isFinite(Number(c.minutes))||Math.abs(Number(c.minutes)-Number(c.hours)*60)<=2)&&c.overlapDetected!==true&&hwActiveRefillCycleVerified(c)&&hwCycleMatchesRegisteredRuns(c)&&Math.abs(Number(c.litres)-7)<0.01&&Number(c.hours)>0&&Number.isFinite(Number(c.rate))&&Number(c.rate)>0&&Number(c.rate)<5)}
 function hwTankClose(litres,endAt){
  const last=db.zibroTankStart||{};
  const from=last.startAt||((last.date||'')+'T00:00:00');
@@ -1678,7 +1678,7 @@ if(db.settings.currentOutsideDate===hwDateOnly()&&Number.isFinite(Number(db.sett
 }else{document.getElementById('hwTopWeatherStatus').textContent='↻ Gemeten temperatuur ophalen';}
 const roundPetrol=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 const formatPetrol=n=>Number(n).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fields=['petrolPrice','zRate','gasKwh','gasEff','heatDemand'];const num=id=>Number(String($(id).value).replace(',','.'));const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>'€ '+(Number.isFinite(n)?n:0).toFixed(2).replace('.',',');const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};const stamp=()=>new Date().toISOString().slice(0,10);$('sessionDate').value=stamp();for(const id of fields)if(db.settings[id]!=null)$(id).value=['petrolPrice','zRate'].includes(id)?String(db.settings[id]).replace('.',','):db.settings[id];const settings=()=>({...Object.fromEntries(fields.map(id=>[id,num(id)])),contractGas:num('contractGas'),spot:num('spot')});$('purchasePriceToday').value=Number(db.settings.petrolPrice??1.20).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});$('currentPetrolPrice').value=formatPetrol(roundPetrol(db.settings.currentPetrolPrice??2.00));function updateSavings(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');$('tankSaving').textContent=Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=0?money(7*(b-a)):'—';$('savingPurchase').textContent=Number.isFinite(a)&&a>=0?a.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';$('savingCurrent').textContent=Number.isFinite(b)&&b>=0?formatPetrol(b):'—';$('savingNote').textContent='Prijsverschil op een tank van 7 liter. '+(b<a?'De huidige prijs ligt lager dan je aankoopprijs.':'Actuele prijs zelf ingevuld of overgenomen; de werkelijke pompprijs kan afwijken.')}function updatePetrol(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0)return;db.settings.petrolPrice=a;db.settings.currentPetrolPrice=b;$('petrolPrice').value=String(a);localStorage.setItem(KEY,JSON.stringify(db));updateSavings();markPending()}$('purchasePriceToday').addEventListener('input',updateSavings);$('currentPetrolPrice').addEventListener('input',updateSavings);
+const fields=['petrolPrice','zRate','gasKwh','gasEff','heatDemand'];const num=id=>Number(String($(id).value).replace(',','.'));const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>Number.isFinite(n)?'€ '+n.toFixed(2).replace('.',','):'—';const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};const stamp=()=>new Date().toISOString().slice(0,10);$('sessionDate').value=stamp();for(const id of fields)if(db.settings[id]!=null)$(id).value=['petrolPrice','zRate'].includes(id)?String(db.settings[id]).replace('.',','):db.settings[id];const settings=()=>({...Object.fromEntries(fields.map(id=>[id,num(id)])),contractGas:num('contractGas'),spot:num('spot')});$('purchasePriceToday').value=Number(db.settings.petrolPrice??1.20).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});$('currentPetrolPrice').value=formatPetrol(roundPetrol(db.settings.currentPetrolPrice??2.00));function updateSavings(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');$('tankSaving').textContent=Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=0?money(7*(b-a)):'—';$('savingPurchase').textContent=Number.isFinite(a)&&a>=0?a.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';$('savingCurrent').textContent=Number.isFinite(b)&&b>=0?formatPetrol(b):'—';$('savingNote').textContent='Prijsverschil op een tank van 7 liter. '+(b<a?'De huidige prijs ligt lager dan je aankoopprijs.':'Actuele prijs zelf ingevuld of overgenomen; de werkelijke pompprijs kan afwijken.')}function updatePetrol(){const a=num('purchasePriceToday'),b=num('currentPetrolPrice');if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0)return;db.settings.petrolPrice=a;db.settings.currentPetrolPrice=b;$('petrolPrice').value=String(a);localStorage.setItem(KEY,JSON.stringify(db));updateSavings();markPending()}$('purchasePriceToday').addEventListener('input',updateSavings);$('currentPetrolPrice').addEventListener('input',updateSavings);
 for(const id of ['purchasePriceToday','currentPetrolPrice']){
  $(id).addEventListener('blur',()=>{
   let x=num(id);if(Number.isFinite(x)&&x>=0){$(id).value=formatPetrol(roundPetrol(x));updateSavings()}
@@ -1687,10 +1687,11 @@ for(const id of ['purchasePriceToday','currentPetrolPrice']){
 updateSavings();// Use the same recent, recency-weighted estimate in costs and tank prognosis.
 // Historical costs remain explicitly estimates, not measured litres per run.
 const rate=()=>{
- const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-3);
+ // Dezelfde empirische basis als de historische kosten en tankprognose.
+ const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-5);
  if(!cycles.length)return num('zRate');
- const weights=cycles.map((_,i)=>2**i),total=weights.reduce((a,b)=>a+b,0);
- return cycles.reduce((a,c,i)=>a+(Number(c.litres)/Number(c.hours))*weights[i],0)/total;
+ const empirical=hw131SimilarRate(cycles,null);
+ return Number.isFinite(empirical)&&empirical>0?empirical:num('zRate');
 };// HeatWise v1.9.45: automatisch indicatief gasbedrag; geen T1/T2- of maandindex-invoer.
 // Contractformule: door gebruiker bezorgde EnergyVision-tariefkaart 02/2025.
 // Variabele aanvullende kosten: openbare tarieven 2026 (bedragen hieronder in ct/kWh).
@@ -1846,7 +1847,7 @@ $('export').onclick=()=>{
  a.href=url;a.download='heatwise-backup-'+stamp()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
  $('backupMessage').textContent='Back-up aangevraagd. Het bestand heet '+a.download+'.';
 };
-// v1.9.136: importeer een JSON-back-up of een ZIP met JSON rechtstreeks, zonder bestandsbeheer.
+// v1.9.137: importeer een JSON-back-up of een ZIP met JSON rechtstreeks, zonder bestandsbeheer.
 // Gebruik de ZIP-central-directory in plaats van lokale bestandsheaders: dit werkt ook met data descriptors.
 async function hw136BackupFromFile(file){
  if(!file||file.size>20*1024*1024)throw Error('Bestand ontbreekt of is groter dan 20 MB.');
@@ -2003,7 +2004,7 @@ function hw131LatestProfile(){
   p.heatDemand=latest.set-p.outside;
  return p;
 }
-function hw131SimilarRate(cycles,target,cycleProfiles=null){
+function hw137RawSimilarRate(cycles,target,cycleProfiles=null){
  if(!cycles.length)return null;
  const last=cycles.length-1;
  let weighted=0,total=0;
@@ -2043,6 +2044,74 @@ function hw131SimilarRate(cycles,target,cycleProfiles=null){
  }
  return total?weighted/total:null;
 }
+// v1.9.137: conditionele verbruiksmodel kalibreren met MONOTONE grenzen.
+// Van dezelfde SET/buitentemperatuur mag groter SET−ROOM-verschil nooit lager
+// literverbruik voorspellen; bij dezelfde SET/ROOM mag kouder weer niet lager
+// verbruik voorspellen. De uitkomsten blijven binnen de empirische waarden
+// van de werkelijke 7L-tankcycli: we verzinnen geen hoog-/laagstand L/u.
+function hw137Pava(values,decreasing){
+ const input=decreasing?values.map(v=>-v):values.slice();
+ const blocks=[];
+ for(const val of input){
+  blocks.push({sum:val,count:1});
+  while(blocks.length>1){
+   const last=blocks[blocks.length-1],prev=blocks[blocks.length-2];
+   if(prev.sum/prev.count<=last.sum/last.count+1e-14)break;
+   prev.sum+=last.sum;prev.count+=last.count;blocks.pop();
+  }
+ }
+ const out=[];for(const b of blocks){for(let j=0;j<b.count;j++)out.push((decreasing?-1:1)*b.sum/b.count);}
+ return out;
+}
+const hw137RateGridCache=new Map();
+function hw137Grid(cycles,set,profiles){
+ // De volledige modelinvoer is lokaal en reproduceerbaar. De cache wordt bij
+ // wijziging van de werkelijke tankcyclusgegevens vanzelf ongeldig.
+ const key=cycles.map((c,i)=>[c.id,c.minutes,c.hours,c.litres,JSON.stringify(profiles[i])].join(':')).join('|')+'|'+set;
+ if(hw137RateGridCache.has(key))return hw137RateGridCache.get(key);
+ const outside=[];for(let t=-20;t<=35;t++)outside.push(t);
+ const states=[3,2,1,0];
+ const values=states.map(gap=>outside.map(out=>{
+  const target={high:gap===3?1:0,uncertain:gap===2?1:0,transition:gap===1?1:0,low:gap===0?1:0,
+    outside:out,heatDemand:set-out,set,count:1,weatherCount:1};
+  return hw137RawSimilarRate(cycles,target,profiles);
+ }));
+ // Alternerende isotone projectie over de twee assen.
+ // Beide constraints zijn gesloten; iteratie convergeert naar waarden die
+ // ordelijk blijven bij wisselende ROOM en veranderend buitenweer.
+ for(let pass=0;pass<70;pass++){
+  let change=0;
+  for(let col=0;col<outside.length;col++){
+   const before=states.map((_,row)=>values[row][col]);
+   const after=hw137Pava(before,true);
+   for(let row=0;row<states.length;row++){change=Math.max(change,Math.abs(values[row][col]-after[row]));values[row][col]=after[row];}
+  }
+  for(let row=0;row<states.length;row++){
+   const after=hw137Pava(values[row],true);
+   for(let col=0;col<outside.length;col++){change=Math.max(change,Math.abs(values[row][col]-after[col]));values[row][col]=after[col];}
+  }
+  if(change<1e-12)break;
+ }
+ const grid={outside,values};hw137RateGridCache.set(key,grid);
+ if(hw137RateGridCache.size>30)hw137RateGridCache.delete(hw137RateGridCache.keys().next().value);
+ return grid;
+}
+function hw131SimilarRate(cycles,target,cycleProfiles=null){
+ const raw=hw137RawSimilarRate(cycles,target,cycleProfiles);
+ if(!Number.isFinite(raw)||!target||!Number.isFinite(target.set)||!Number.isFinite(target.outside))return raw;
+ // Behoud andere profielen met ontbrekende of meerdere gemengde standmetingen
+ // volgens de oorspronkelijke historische schattingsmethode.
+ const stateValues=[target.high,target.uncertain,target.transition,target.low];
+ if(!stateValues.every(v=>Number.isFinite(v))||stateValues.filter(v=>v>0.999999).length!==1)return raw;
+ const cls=stateValues.findIndex(v=>v>0.999999);
+ const set=Math.round(target.set*2)/2;
+ if(set<5||set>35)return raw;
+ const grid=hw137Grid(cycles,set,cycleProfiles||cycles.map(hw131CycleProfile));
+ const out=Math.max(-20,Math.min(35,target.outside));
+ const lower=Math.floor(out),higher=Math.ceil(out),alpha=out-lower;
+ const lowRate=grid.values[cls][lower+20],highRate=grid.values[cls][higher+20];
+ return lowRate+(highRate-lowRate)*alpha;
+}
 function hw131TankForecast(startAt,endAt){
  const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-5);
  if(!cycles.length)return null;
@@ -2080,10 +2149,28 @@ function hw131TankForecast(startAt,endAt){
  return {minutes:Math.round(minutes),used:consumed,remaining,rate:nextRate,remainingMinutes:Math.max(0,Math.round(remaining/nextRate*60)),cycles:cycles.length,hasCondition:future.count>0||future.outside!==null};
 }
 
-// v1.9.136: één kostenmodel voor maand, dag en totale geschiedenis.
+// v1.9.137: één kostenmodel voor maand, dag en totale geschiedenis.
 // Dezelfde geregistreerde brandminuten krijgen dezelfde literinschatting in alle schermen.
 // De metingen van een andere test zijn nooit geldig voor deze brandbeurt.
-function hw135PricedSegments(segs,unit){
+function hw135PricedSegments(segs,unit,fullHistory=false){
+  // Een selectie van dagen/maanden mag de 7L-normalisatie niet zelf opnieuw
+  // uitvoeren. Bereken altijd eerst de volledige brandgeschiedenis en neem
+  // alleen daarna het gevraagde deel (proportioneel bij deelintervallen).
+  if(!fullHistory){
+   const pricedAll=hw135PricedSegments(hw135RawSegments(),unit,true);
+   const result=[];
+   for(const wanted of segs){
+    const from=Number(wanted.startMs),to=Number(wanted.endMs);
+    if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)continue;
+    for(const p of pricedAll){
+     if(String(p.id)!==String(wanted.id)||p.startMs>=to||p.endMs<=from)continue;
+     const a=Math.max(from,p.startMs),b=Math.min(to,p.endMs),fraction=(b-a)/(p.endMs-p.startMs);
+     result.push({...p,...wanted,startMs:a,endMs:b,minutes:(b-a)/60000,
+      litres:p.litres*fraction,estimatedCost:p.estimatedCost*fraction,coveredMinutes:p.coveredMinutes*fraction});
+    }
+   }
+   return result;
+  }
   const cycles=hwMeasuredCycles().slice().sort((a,b)=>String(a.endAt).localeCompare(String(b.endAt))).slice(-5);
   const profiles=cycles.map(hw131CycleProfile);
   const rawBase=cycles.length?hw131SimilarRate(cycles,null,profiles):rate();
@@ -2136,21 +2223,35 @@ function hw134MonthlyCostSegments(segs,unit){
   // Compatibel met oudere weergaven, maar altijd door dezelfde centrale functie.
   return hw135PricedSegments(segs,unit);
 }
+// v1.9.138: Normalize duplicate/overlapping logged heating intervals once,
+// before *any* cost or graph view reads them. Preserve all original records.
+// This mirrors the union-of-time convention in hwCycleUsage().
 function hw135RawSegments(){
- const rows=[];
- for(const r of db.zibroRuns||[]){
-  const span=hwRunInterval(r);if(!span||!Number.isFinite(span[0])||!Number.isFinite(span[1])||span[1]<=span[0])continue;
-  let cursor=span[0];
-  while(cursor<span[1]){
+ const intervals=(db.zibroRuns||[]).map(r=>({r,span:hwRunInterval(r)}))
+  .filter(x=>x.span&&Number.isFinite(x.span[0])&&Number.isFinite(x.span[1])&&x.span[1]>x.span[0])
+  .sort((a,b)=>a.span[0]-b.span[0]||a.span[1]-b.span[1]);
+ const rows=[];let lastEnd=-Infinity;
+ for(const {r,span} of intervals){
+  const from=Math.max(span[0],lastEnd),to=span[1];
+  lastEnd=Math.max(lastEnd,to);
+  if(to<=from)continue;
+  let cursor=from;
+  while(cursor<to){
    const d=new Date(cursor),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();
-   const end=Math.min(next,span[1]),minutes=(end-cursor)/60000;
-   if(minutes>0)rows.push({day:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),minutes,startMs:cursor,endMs:end,id:String(r.id||''),start:new Date(cursor).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),end:new Date(end).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})});
+   const end=Math.min(next,to),minutes=(end-cursor)/60000;
+   if(minutes>0)rows.push({
+    day:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),
+    minutes,startMs:cursor,endMs:end,id:String(r.id||''),
+    start:new Date(cursor).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),
+    end:new Date(end).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})
+   });
    cursor=end;
   }
  }
  return rows;
 }
-function hw135AllHistoricalCosts(unit){return hw135PricedSegments(hw135RawSegments(),unit);}
+
+function hw135AllHistoricalCosts(unit){return hw135PricedSegments(hw135RawSegments(),unit,true);}
 
 const zNumber=id=>{const raw=$(id).value.trim().replace(',','.');return raw===''?null:(Number.isFinite(Number(raw))?Number(raw):NaN)};
 function zRender(){const fmt=n=>n==null?'—':Number(n).toLocaleString('nl-BE',{maximumFractionDigits:2})+'°C';
@@ -3097,7 +3198,32 @@ el('bellStart').onclick=()=>{
  const active=()=>db.mixedTests.find(x=>x.status==='active')||null;
  const segment=(t,device)=>t.segments.find(s=>s.device===device&&!s.end)||null;
  const sum=(t,device)=>t.segments.filter(s=>s.device===device&&s.end).reduce((a,s)=>a+s.minutes,0);
- const costZ=t=>{const price=num('petrolPrice');return t.segments.filter(s=>s.device==='zibro'&&s.end).reduce((acc,seg)=>{const a=Date.parse(seg.start),b=Date.parse(seg.end);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return acc;const found=hw135AllHistoricalCosts(price).filter(x=>x.startMs<b&&x.endMs>a);return acc+(found.length?found.reduce((v,p)=>v+p.estimatedCost,0):(seg.minutes/60)*rate()*price);},0)};
+ const costZ=t=>{
+  const price=num('petrolPrice');
+  if(!Number.isFinite(price)||price<0)return NaN;
+  const priced=hw135AllHistoricalCosts(price);
+  const intervals=(t.segments||[]).filter(s=>s.device==='zibro'&&s.end)
+   .map(s=>[Date.parse(s.start),Date.parse(s.end)])
+   .filter(([a,b])=>Number.isFinite(a)&&Number.isFinite(b)&&b>a)
+   .sort((a,b)=>a[0]-b[0]);
+  // Union of mixed-test segments avoids double charging if a user recorded an overlap.
+  let total=0,lastEnd=-Infinity;
+  for(const [a,b] of intervals){
+   const from=Math.max(a,lastEnd);lastEnd=Math.max(lastEnd,b);
+   if(b<=from)continue;
+   const covered=[];
+   for(const p of priced){
+    const lo=Math.max(from,p.startMs),hi=Math.min(b,p.endMs);
+    if(hi>lo){total+=(hi-lo)/(p.endMs-p.startMs)*p.estimatedCost;covered.push([lo,hi]);}
+   }
+   // Only genuine gaps are estimated from the base rate; already registered minutes
+   // are never charged again. The same period cannot be billed twice.
+   covered.sort((x,y)=>x[0]-y[0]);let cursor=from;
+   for(const [lo,hi] of covered){if(lo>cursor)total+=(lo-cursor)/3600000*rate()*price;cursor=Math.max(cursor,hi);}
+   if(cursor<b)total+=(b-cursor)/3600000*rate()*price;
+  }
+  return total;
+ };
  const gasEstimateM3=t=>t.segments.filter(s=>s.device==='bellfires'&&s.end).reduce((a,s)=>a+(s.minutes/60)*(Number(s.burners)===2?1.2:0.8),0);
  const sumGas=t=>t.gasM3!=null?t.gasM3*(t.gasKwh||num('gasKwh'))*(t.gasPrice??gasPrice()):gasEstimateM3(t)*num('gasKwh')*gasPrice();
  const commit=()=>{localStorage.setItem(KEY,JSON.stringify(db));render();zRender();draw()};
@@ -3876,9 +4002,7 @@ el('hw57FetchOutside')?.addEventListener('click',async()=>{const btn=el('hw57Fet
 // De eigen testweergave wordt bij een nieuwe meetronde uitdrukkelijk leeggemaakt.
 
 // Maandelijks verbruik: alleen bestaande geregistreerde brandbeurten, exact één keer per run.
-function zSegments(){const rows=[];for(const r of db.zibroRuns||[]){const span=hwRunInterval(r);if(!span||!Number.isFinite(span[0])||!Number.isFinite(span[1])||span[1]<=span[0])continue;
- let cursor=span[0];while(cursor<span[1]){const d=new Date(cursor);const next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();const end=Math.min(next,span[1]);const min=(end-cursor)/60000;if(min>0)rows.push({day:localDay(cursor),minutes:min,start:new Date(cursor).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),end:new Date(end).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),startMs:cursor,endMs:end,id:String(r.id||'')});cursor=end;}}
- return rows;}
+function zSegments(){return hw135RawSegments().map(s=>({...s,source:'registered'}));}
 function gRows(){const out=[];const list=[...(db.bellfiresTests||[]),...(db.mixedTests||[]),...(db.tests||[]),...(db.sessions||[])];for(const t of list){const when=t.start||t.when||t.date;if(!when)continue;const date=String(when).slice(0,10),m3=parsed(t.gasM3),gasKwh=parsed(t.gasKwh)||parsed(el('gasKwh')?.value)||10.5,price=t.gasPrice!=null?Number(t.gasPrice):gasPrice();const minutes=t.end&&Date.parse(t.end)>Date.parse(when)?(Date.parse(t.end)-Date.parse(when))/60000:0;
  const validGas=m3!==null&&Number.isFinite(m3)&&m3>=0;const validTariff=Number.isFinite(gasKwh)&&gasKwh>0&&Number.isFinite(price)&&price>=0;out.push({day:date,date:when,gas:validGas?m3:null,cost:validGas&&validTariff?m3*gasKwh*price:null,minutes});}return out;}
 function monthKeys(){const current=localDay(Date.now()).slice(0,7);const keys=new Set([current]);for(let i=0;i<12;i++){const n=new Date();n.setDate(1);n.setMonth(n.getMonth()-i);keys.add(localDay(n.getTime()).slice(0,7));}for(const s of zSegments())keys.add(s.day.slice(0,7));for(const s of gRows())keys.add(s.day.slice(0,7));return [...keys].filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();}
@@ -4004,7 +4128,9 @@ function hw62ShowZMonth(days,table,device='Z'){
 }
 
 function monthZ(){
-  const unit=Math.max(0,parsed(el('petrolPrice')?.value)||0);
+  const priceInput=parsed(el('petrolPrice')?.value);
+  const unit=Number.isFinite(priceInput)&&priceInput>=0?priceInput:NaN;
+  if(!Number.isFinite(unit)){el('hw57ZBody').textContent='Controleer de petroleumprijs: de kosten kunnen niet betrouwbaar worden berekend.';return 0;}
   const priced=hw135AllHistoricalCosts(unit).filter(x=>x.day.startsWith(chosenMonth)),daily=new Map();
  for(const s of priced){
   let x=daily.get(s.day);if(!x){x={day:s.day,minutes:0,cost:0,litres:0,sessions:[]};daily.set(s.day,x);}
