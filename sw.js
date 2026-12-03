@@ -1,4 +1,4 @@
-const CACHE='heatwise-cache-v19152';
+const CACHE='heatwise-cache-v19154';
 const CORE=['./','./index.html','./manifest.webmanifest'];
 const OPTIONAL=['./zibro-lc150.png','./station-nozzle-bg.jpg'];
 self.addEventListener('install',event=>{
